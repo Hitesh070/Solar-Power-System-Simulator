@@ -12,9 +12,10 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
   const [hoveredHour, setHoveredHour] = useState<number | null>(null);
 
   const totalDays = Math.max(1, Math.floor(hourly.length / 24));
+  const safeDayIndex = Math.min(selectedDayIndex, totalDays - 1);
   const currentDayHours: HourlySimulationResult[] = hourly.slice(
-    selectedDayIndex * 24,
-    (selectedDayIndex + 1) * 24
+    safeDayIndex * 24,
+    (safeDayIndex + 1) * 24
   );
 
   const activeHourData =
@@ -45,18 +46,18 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
         {/* Day Slider */}
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
-            Day {selectedDayIndex + 1} of {totalDays}:
+            Day {safeDayIndex + 1} of {totalDays}:
           </span>
           <input
             type="range"
             min="0"
             max={totalDays - 1}
-            value={selectedDayIndex}
+            value={safeDayIndex}
             onChange={(e) => setSelectedDayIndex(parseInt(e.target.value))}
             className="w-32 accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded"
           />
           <span className="text-xs font-mono font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-            {currentDayHours[0]?.datetime.split('T')[0] || `Day ${selectedDayIndex + 1}`}
+            {currentDayHours[0]?.datetime.split('T')[0] || `Day ${safeDayIndex + 1}`}
           </span>
         </div>
       </div>

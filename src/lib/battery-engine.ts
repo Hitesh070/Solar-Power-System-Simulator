@@ -76,7 +76,7 @@ export function dispatchHourlyEnergy(
   let gridImportKw = 0;
   let unmetLoadKw = 0;
 
-  const isOffGrid = config.gridElectricityRateInr === 0 || config.feedInTariffInr === 0;
+  const isOffGrid = Boolean(config.isOffGrid);
 
   let currentSocKwh = batteryState.currentSocKwh;
   const usableCapacityKwh = config.hasBattery ? config.batteryCapacityKwh : 0;

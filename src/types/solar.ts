@@ -28,6 +28,7 @@ export interface PVSystemConfig {
   batteryMinSocPercent: number;   // Min reserve (typically 15-20%)
   
   // Consumption & Indian DISCOM Economics
+  isOffGrid?: boolean;            // True for standalone off-grid systems (no utility grid)
   dailyConsumptionKwh: number;    // Average daily consumption in units (kWh)
   loadProfileType: 'residential' | 'commercial' | 'evening-heavy' | 'flat';
   gridElectricityRateInr: number; // Discom retail unit rate (e.g. ₹7.50 / kWh)

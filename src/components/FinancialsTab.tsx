@@ -17,7 +17,7 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
   const cashFlows = financials.yearlyCashFlow;
   const minCash = Math.min(...cashFlows);
   const maxCash = Math.max(...cashFlows);
-  const totalRange = maxCash - minCash;
+  const totalRange = Math.max(1, maxCash - minCash);
 
   const roiPercent =
     config.systemCostInr > 0
@@ -87,7 +87,7 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
               <TrendingUp className="w-4 h-4 text-emerald-600" /> 25-Year Cumulative Cash Flow Projection
             </h3>
             <p className="text-xs text-slate-500">
-              Accounts for 0.5%/yr degradation, 3.5%/yr tariff inflation, and Year 12 inverter replacement.
+              Accounts for {config.annualDegradationPercent}%/yr degradation, {config.isOffGrid ? '4.0' : '3.5'}%/yr tariff inflation, Year 12 inverter{config.hasBattery ? ' & Year 10 battery' : ''} replacement.
             </p>
           </div>
 
@@ -220,10 +220,16 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
               <span className="text-slate-600">Annual Maintenance Allowance:</span>
               <span className="font-mono text-slate-700">₹{Math.round(config.systemCapacityKw * 500)}/yr</span>
             </div>
-            <div className="flex justify-between py-2">
+            <div className="flex justify-between py-2 border-b border-slate-100">
               <span className="text-slate-600">Inverter Replacement (Year 12):</span>
               <span className="font-mono text-slate-900 font-semibold">{formatINR(Math.round(config.inverterCapacityKw * 10000))}</span>
             </div>
+            {config.hasBattery && (
+              <div className="flex justify-between py-2">
+                <span className="text-slate-600">Battery Replacement (Year 10):</span>
+                <span className="font-mono text-slate-900 font-semibold">{formatINR(Math.round(config.batteryCapacityKwh * 18000))}</span>
+              </div>
+            )}
           </div>
         </div>
 

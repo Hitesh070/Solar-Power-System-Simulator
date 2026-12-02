@@ -26,13 +26,18 @@ export async function runSolarSimulation(
   location: LocationData,
   config: PVSystemConfig,
   weatherRecords?: HourlyWeatherRecord[],
-  isRealWeather: boolean = true
+  isRealWeather: boolean = true,
+  forceRefreshWeather: boolean = false
 ): Promise<CompleteSimulationResults> {
   let records = weatherRecords;
   let isSimulatedWeather = !isRealWeather;
 
   if (!records || records.length === 0) {
-    const fetchResult = await fetchOpenMeteoWeatherData(location.latitude, location.longitude);
+    const fetchResult = await fetchOpenMeteoWeatherData(
+      location.latitude,
+      location.longitude,
+      forceRefreshWeather
+    );
     records = fetchResult.records;
     isSimulatedWeather = !fetchResult.isReal;
   }
@@ -109,6 +114,7 @@ export async function runSolarSimulation(
       batterySocPercent: dispatch.batterySocPercent,
       gridExportKw: dispatch.gridExportKw,
       gridImportKw: dispatch.gridImportKw,
+      unmetLoadKw: dispatch.unmetLoadKw,
     });
   }
 

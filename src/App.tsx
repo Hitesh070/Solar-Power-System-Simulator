@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   LayoutDashboard,
   Box,
@@ -39,19 +39,27 @@ export function App() {
   const [isEducationOpen, setIsEducationOpen] = useState<boolean>(false);
   const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const requestIdRef = useRef<number>(0);
 
   const executeSimulation = useCallback(
-    async (loc: LocationData, cfg: PVSystemConfig) => {
+    async (loc: LocationData, cfg: PVSystemConfig, forceRefresh: boolean = false) => {
+      const currentReqId = ++requestIdRef.current;
       setIsLoading(true);
       setErrorMsg(null);
       try {
-        const simResults = await runSolarSimulation(loc, cfg);
-        setResults(simResults);
+        const simResults = await runSolarSimulation(loc, cfg, undefined, true, forceRefresh);
+        if (currentReqId === requestIdRef.current) {
+          setResults(simResults);
+        }
       } catch (err: any) {
         console.error('Simulation error:', err);
-        setErrorMsg('Failed to run simulation. Please verify input parameters.');
+        if (currentReqId === requestIdRef.current) {
+          setErrorMsg('Failed to run simulation. Please verify input parameters.');
+        }
       } finally {
-        setIsLoading(false);
+        if (currentReqId === requestIdRef.current) {
+          setIsLoading(false);
+        }
       }
     },
     []
@@ -64,7 +72,6 @@ export function App() {
   const handleSelectPreset = (preset: SystemPreset) => {
     setLocation(preset.location);
     setConfig(preset.config);
-    executeSimulation(preset.location, preset.config);
   };
 
   const handleUpdateConfig = (newConfigPart: Partial<PVSystemConfig>) => {
@@ -73,11 +80,10 @@ export function App() {
 
   const handleUpdateLocation = (newLoc: LocationData) => {
     setLocation(newLoc);
-    executeSimulation(newLoc, config);
   };
 
   const handleRefresh = () => {
-    executeSimulation(location, config);
+    executeSimulation(location, config, true);
   };
 
   return (

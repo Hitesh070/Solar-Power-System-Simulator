@@ -583,12 +583,18 @@ function updateElevatedTerracePanels(
   azimuthDeg: number,
   capacityKw: number
 ) {
-  // Dispose old geometries to eliminate GPU WebGL memory leaks
+  // Dispose old geometries & materials to eliminate GPU WebGL memory leaks
   while (panelsGroup.children.length > 0) {
     const child = panelsGroup.children[0];
     child.traverse((node) => {
       if ((node as THREE.Mesh).isMesh) {
-        (node as THREE.Mesh).geometry?.dispose();
+        const mesh = node as THREE.Mesh;
+        mesh.geometry?.dispose();
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else {
+          mesh.material?.dispose();
+        }
       }
     });
     panelsGroup.remove(child);

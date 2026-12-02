@@ -222,9 +222,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   max="120"
                   step="0.5"
                   value={config.inverterCapacityKw}
-                  onChange={(e) =>
-                    onUpdateConfig({ inverterCapacityKw: parseFloat(e.target.value) || 1 })
-                  }
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    onUpdateConfig({ inverterCapacityKw: Number.isNaN(val) ? 1 : val });
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                 />
               </div>
@@ -239,9 +240,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   max="30"
                   step="1"
                   value={config.systemLossesPercent}
-                  onChange={(e) =>
-                    onUpdateConfig({ systemLossesPercent: parseFloat(e.target.value) || 14 })
-                  }
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    onUpdateConfig({ systemLossesPercent: Number.isNaN(val) ? 14 : val });
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                 />
               </div>
@@ -316,9 +318,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                       max="30"
                       step="0.5"
                       value={config.batteryMaxPowerKw}
-                      onChange={(e) =>
-                        onUpdateConfig({ batteryMaxPowerKw: parseFloat(e.target.value) || 3 })
-                      }
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        onUpdateConfig({ batteryMaxPowerKw: Number.isNaN(val) ? 3 : val });
+                      }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                     />
                   </div>
@@ -332,9 +335,10 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                       max="30"
                       step="1"
                       value={config.batteryMinSocPercent}
-                      onChange={(e) =>
-                        onUpdateConfig({ batteryMinSocPercent: parseInt(e.target.value) || 15 })
-                      }
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        onUpdateConfig({ batteryMinSocPercent: Number.isNaN(val) ? 15 : val });
+                      }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                     />
                   </div>
@@ -411,6 +415,19 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </select>
             </div>
 
+            {/* Off-Grid Mode Toggle */}
+            <label className="flex items-center gap-2 cursor-pointer bg-slate-50 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100/60 transition">
+              <input
+                type="checkbox"
+                checked={Boolean(config.isOffGrid)}
+                onChange={(e) => onUpdateConfig({ isOffGrid: e.target.checked })}
+                className="w-4 h-4 accent-blue-600 rounded"
+              />
+              <span className="text-xs text-slate-800 font-medium">
+                Off-Grid Standalone System (No Grid)
+              </span>
+            </label>
+
             {/* Tariffs */}
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -419,15 +436,16 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 </label>
                 <input
                   type="number"
-                  min="1.0"
+                  min="0.0"
                   max="25.0"
                   step="0.1"
                   value={config.gridElectricityRateInr}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
                     onUpdateConfig({
-                      gridElectricityRateInr: parseFloat(e.target.value) || 7.5,
-                    })
-                  }
+                      gridElectricityRateInr: Number.isNaN(val) ? 7.5 : val,
+                    });
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                 />
               </div>
@@ -442,11 +460,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   max="15.0"
                   step="0.1"
                   value={config.feedInTariffInr}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
                     onUpdateConfig({
-                      feedInTariffInr: parseFloat(e.target.value) || 3.0,
-                    })
-                  }
+                      feedInTariffInr: Number.isNaN(val) ? 0 : val,
+                    });
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                 />
               </div>
@@ -464,13 +483,14 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </div>
               <input
                 type="number"
-                min="50000"
+                min="0"
                 max="50000000"
                 step="5000"
                 value={config.systemCostInr}
-                onChange={(e) =>
-                  onUpdateConfig({ systemCostInr: parseFloat(e.target.value) || 150000 })
-                }
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  onUpdateConfig({ systemCostInr: Number.isNaN(val) ? 0 : val });
+                }}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
               />
             </div>

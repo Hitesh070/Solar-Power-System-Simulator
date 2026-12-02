@@ -30,6 +30,9 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    setCurrentLat(initialLocation.latitude);
+    setCurrentLon(initialLocation.longitude);
+    setLocationName(initialLocation.name);
 
     const timer = setTimeout(() => {
       if (!mapContainerRef.current) return;

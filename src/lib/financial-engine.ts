@@ -60,7 +60,7 @@ export function computeSimulationMetrics(
     }
   });
 
-  const isOffGrid = config.gridElectricityRateInr === 0 || config.feedInTariffInr === 0;
+  const isOffGrid = Boolean(config.isOffGrid);
 
   // Normalized monthly insolation distribution for India (strictly sums to 1.000)
   // Summer peak in April/May (~11%), monsoon cloud cover dip in July/August (~6.5%), winter clarity in Nov/Feb (~8%)
@@ -219,11 +219,18 @@ export function computeSimulationMetrics(
     discountedCostSum += yearExpenses / discountFactor;
   }
 
-  if (paybackPeriodYears === 99) {
+  if (paybackPeriodYears === 99 && cumulativeCash < 0) {
+    paybackPeriodYears = 99;
+  } else if (paybackPeriodYears === 99) {
     paybackPeriodYears = config.systemCostInr > 0 && annualTotalSavingsInr > 0
       ? Math.round((config.systemCostInr / annualTotalSavingsInr) * 10) / 10
       : 25;
   }
+
+  const totalUnmetLoadKwh = hourly.reduce((sum, rec) => sum + (rec.unmetLoadKw || 0), 0);
+  const lpspPercent = isOffGrid && annualLoadKwh > 0
+    ? Math.min(100, Math.round((totalUnmetLoadKwh / annualLoadKwh) * 1000) / 10)
+    : undefined;
 
   // Levelized Cost of Energy (₹/kWh)
   // For solar generation: LCOE = (Capex_PV + PV_expenses) / PV_generation
@@ -245,12 +252,13 @@ export function computeSimulationMetrics(
       annualTotalSavingsInr,
       selfConsumptionPercent,
       solarFractionPercent,
-      paybackPeriodYears: Math.min(25, paybackPeriodYears),
+      paybackPeriodYears,
       twentyFiveYearSavingsInr: Math.round(cumulativeCash),
       levelizedCostOfEnergyInrPerKwh: lcoe,
       carbonOffsetTonnesPerYear,
       equivalentTreesPlanted,
       yearlyCashFlow,
+      lpspPercent,
     },
   };
 }

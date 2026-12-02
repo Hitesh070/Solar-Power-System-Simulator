@@ -1,6 +1,8 @@
 import { calculateSolarAngles, calculatePlaneOfArrayIrradiance, calculateCellTemperature, calculatePowerOutput } from '../lib/solar-engine';
 import { dispatchHourlyEnergy } from '../lib/battery-engine';
 import { computeSimulationMetrics } from '../lib/financial-engine';
+import { generateSyntheticYearlyWeather } from '../lib/weather-api';
+import { runSolarSimulation } from '../lib/simulator';
 import { PVSystemConfig, HourlyWeatherRecord } from '../types/solar';
 
 console.log('--- STARTING RIGOROUS SOLAR PHYSICS ENGINE VERIFICATION ---');
@@ -144,10 +146,49 @@ assert(
   'TEST 7 FAILED: Financial metrics returned unrealistic or negative return'
 );
 
+// Test 8: Synthetic 8,760h Weather Timezone Alignment & Realistic Bengaluru Yield
+const syntheticBlr = generateSyntheticYearlyWeather(12.9716, 77.5946);
+const simBlr = await runSolarSimulation(
+  { name: 'Bengaluru', latitude: 12.9716, longitude: 77.5946 },
+  testConfig,
+  syntheticBlr,
+  false
+);
+const specificYieldBlr = simBlr.financials.annualGenerationKwh / testConfig.systemCapacityKw;
+console.log(`[TEST 8 - Synthetic 8760h] Hours: ${syntheticBlr.length}, Yield: ${simBlr.financials.annualGenerationKwh} kWh (${specificYieldBlr.toFixed(0)} kWh/kWp/yr)`);
+assert(
+  syntheticBlr.length === 8760 && specificYieldBlr > 1200 && specificYieldBlr < 2000,
+  'TEST 8 PASSED: Synthetic 8,760h weather UTC alignment and realistic yield verified',
+  `TEST 8 FAILED: Unexpected synthetic yield ${specificYieldBlr.toFixed(1)} kWh/kWp/yr`
+);
+
+// Test 9: Zero-Export Grid-Tied vs True Off-Grid Dispatch
+const zeroExportConfig: PVSystemConfig = { ...testConfig, feedInTariffInr: 0, isOffGrid: false };
+const zeroExportDispatch = dispatchHourlyEnergy(0.2, 1.0, { currentSocKwh: 0 }, zeroExportConfig);
+const offGridConfig: PVSystemConfig = { ...testConfig, feedInTariffInr: 0, isOffGrid: true };
+const offGridDispatch = dispatchHourlyEnergy(0.2, 1.0, { currentSocKwh: 0 }, offGridConfig);
+console.log(`[TEST 9 - Zero-Export vs Off-Grid] Zero-export gridImport: ${zeroExportDispatch.gridImportKw} kW, Off-grid unmetLoad: ${offGridDispatch.unmetLoadKw} kW`);
+assert(
+  zeroExportDispatch.gridImportKw === 0.8 && zeroExportDispatch.unmetLoadKw === 0 &&
+  offGridDispatch.gridImportKw === 0 && offGridDispatch.unmetLoadKw === 0.8,
+  'TEST 9 PASSED: Zero-export grid-tied vs standalone off-grid dispatch strictly separated',
+  'TEST 9 FAILED: Incorrect off-grid vs zero-export dispatch behavior'
+);
+
+// Test 10: Unprofitable System Payback > 25 Years
+const expensiveConfig: PVSystemConfig = { ...testConfig, systemCostInr: 5000000 };
+const expensiveMetrics = computeSimulationMetrics(mockHourlyResults, expensiveConfig);
+console.log(`[TEST 10 - >25yr Payback] Payback: ${expensiveMetrics.financials.paybackPeriodYears} yrs, 25-Yr Net: ₹${expensiveMetrics.financials.twentyFiveYearSavingsInr.toLocaleString('en-IN')}`);
+assert(
+  expensiveMetrics.financials.paybackPeriodYears > 25 && expensiveMetrics.financials.twentyFiveYearSavingsInr < 0,
+  'TEST 10 PASSED: Unprofitable system accurately reports payback > 25 years',
+  `TEST 10 FAILED: Expected payback > 25, got ${expensiveMetrics.financials.paybackPeriodYears}`
+);
+
 if (testsFailed > 0) {
   console.error(`\n❌ VERIFICATION FAILED: ${testsFailed} test(s) failed.`);
   process.exit(1);
 } else {
-  console.log('\n--- ALL 7 PHYSICS & FINANCIAL ENGINE TESTS PASSED (0 ERRORS) ---');
+  console.log('\n--- ALL 10 PHYSICS & FINANCIAL ENGINE TESTS PASSED (0 ERRORS) ---');
   process.exit(0);
 }

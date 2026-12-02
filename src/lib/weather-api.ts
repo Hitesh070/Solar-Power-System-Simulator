@@ -1,4 +1,28 @@
 import { HourlyWeatherRecord } from '../types/solar';
+import { calculateSolarAngles } from './solar-engine';
+
+const DEG_TO_RAD = Math.PI / 180;
+
+// In-memory cache keyed by rounded coordinates (~100m precision) to prevent redundant 8,760h API fetches
+const weatherCache = new Map<
+  string,
+  { records: HourlyWeatherRecord[]; isReal: boolean; isFullYear: boolean }
+>();
+
+function resolveGhi(
+  ghiRaw: number,
+  dni: number,
+  dhi: number,
+  lat: number,
+  lon: number,
+  dtMid: Date
+): number {
+  if (ghiRaw > 0) return ghiRaw;
+  if (dni <= 0 && dhi <= 0) return 0;
+  const angles = calculateSolarAngles(lat, lon, dtMid);
+  const cosZenith = Math.max(0, Math.cos(angles.zenithDeg * DEG_TO_RAD));
+  return Math.round(dhi + dni * cosZenith);
+}
 
 export interface GeocodingResult {
   name: string;
@@ -45,8 +69,13 @@ export async function searchLocation(query: string): Promise<GeocodingResult[]> 
  */
 export async function fetchOpenMeteoWeatherData(
   lat: number,
-  lon: number
+  lon: number,
+  forceRefresh: boolean = false
 ): Promise<{ records: HourlyWeatherRecord[]; isReal: boolean; isFullYear: boolean }> {
+  const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  if (!forceRefresh && weatherCache.has(cacheKey)) {
+    return weatherCache.get(cacheKey)!;
+  }
   // 1. Try Historical 8,760h Archive (2023 calendar year for complete 12-month empirical data)
   try {
     const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime`;
@@ -78,7 +107,7 @@ export async function fetchOpenMeteoWeatherData(
           const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
           const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
           const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
-          const ghi = ghiRaw > 0 ? ghiRaw : Math.round(dhi + dni * 0.7);
+          const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
 
           const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
           const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
@@ -95,7 +124,9 @@ export async function fetchOpenMeteoWeatherData(
           });
         }
 
-        return { records, isReal: true, isFullYear: true };
+        const result = { records, isReal: true, isFullYear: true };
+        weatherCache.set(cacheKey, result);
+        return result;
       }
     }
   } catch (err) {
@@ -125,7 +156,8 @@ export async function fetchOpenMeteoWeatherData(
 
           const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
           const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
-          const ghi = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
+          const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
+          const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
           const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
           const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
 
@@ -135,7 +167,7 @@ export async function fetchOpenMeteoWeatherData(
             month,
             dni,
             dhi,
-            ghi: ghi > 0 ? ghi : Math.round(dhi + dni * 0.7),
+            ghi,
             tempAmbientC,
             windSpeedMs,
           });
@@ -190,22 +222,13 @@ export function generateSyntheticYearlyWeather(
         : (0.92 + 0.08 * Math.abs(seed));
 
       for (let hour = 0; hour < 24; hour++) {
-        const dateStr = `${baseYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00Z`;
-        const dt = new Date(dateStr);
+        // Compute true UTC timestamp for local hour midpoint (hour + 0.5) using site longitude zone
+        const utcOffsetSec = Math.round(lon / 15) * 3600;
+        const localMidMs = Date.UTC(baseYear, monthIdx, day, hour, 30, 0);
+        const dtMid = new Date(localMidMs - utcOffsetSec * 1000);
 
-        // Approximate solar elevation
-        const dayOfYear = cumulativeDay;
-        const declinationDeg = 23.45 * Math.sin(((284 + dayOfYear) / 365) * 2 * Math.PI);
-        const solarHour = hour + (lon % 15) * (4 / 60);
-        const hourAngleDeg = (solarHour - 12) * 15;
-
-        const latRad = lat * (Math.PI / 180);
-        const declRad = declinationDeg * (Math.PI / 180);
-        const haRad = hourAngleDeg * (Math.PI / 180);
-
-        const sinElevation =
-          Math.sin(latRad) * Math.sin(declRad) +
-          Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad);
+        const angles = calculateSolarAngles(lat, lon, dtMid);
+        const sinElevation = Math.sin(angles.elevationDeg * DEG_TO_RAD);
 
         let ghi = 0;
         let dni = 0;
@@ -226,7 +249,7 @@ export function generateSyntheticYearlyWeather(
         const windSpeedMs = Math.round((2.2 + 1.8 * Math.abs(Math.sin(hour * 0.3))) * 10) / 10;
 
         records.push({
-          datetime: dt.toISOString(),
+          datetime: dtMid.toISOString(),
           hour,
           month,
           ghi,
