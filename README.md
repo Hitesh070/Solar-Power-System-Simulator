@@ -401,6 +401,8 @@ const defaultConfig: PVSystemConfig = {
   dailyConsumptionKwh: 22,
   loadProfileType: 'residential',
   isOffGrid: false,
+  tariffMode: 'india-slab',
+  stateCode: 'KA',
   gridElectricityRateInr: 5.80,
   feedInTariffInr: 3.89,
   systemCostInr: 479000,
@@ -408,7 +410,7 @@ const defaultConfig: PVSystemConfig = {
 };
 ```
 
-Optional tariff and policy fields on `PVSystemConfig` include `tariffMode` (`'india-slab' | 'flat'`), `stateCode`, `applyPmSuryaGharSubsidy`, and `offGridDieselRateInr`.
+Optional fields on `PVSystemConfig` include `applyPmSuryaGharSubsidy` (residential grid-tied CFA toggle) and `offGridDieselRateInr` (editable diesel baseline when `isOffGrid` is enabled). Editing `feedInTariffInr` updates surplus export credit in both `india-slab` and `flat` modes; editing `gridElectricityRateInr` in residential `india-slab` mode switches automatically to `flat`.
 
 ---
 
