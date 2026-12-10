@@ -17,6 +17,7 @@ import {
   BatteryDispatchState,
 } from './battery-engine';
 import { computeSimulationMetrics } from './financial-engine';
+import { IndiaTariffDatabase, loadIndiaTariffDatabase } from './india-tariffs';
 import { fetchOpenMeteoWeatherData } from './weather-api';
 
 /**
@@ -27,7 +28,8 @@ export async function runSolarSimulation(
   config: PVSystemConfig,
   weatherRecords?: HourlyWeatherRecord[],
   isRealWeather: boolean = true,
-  forceRefreshWeather: boolean = false
+  forceRefreshWeather: boolean = false,
+  tariffDb?: IndiaTariffDatabase
 ): Promise<CompleteSimulationResults> {
   let records = weatherRecords;
   let isSimulatedWeather = !isRealWeather;
@@ -118,8 +120,14 @@ export async function runSolarSimulation(
     });
   }
 
+  const activeTariffDb = tariffDb ?? (await loadIndiaTariffDatabase());
+
   // Compute 12-month aggregated summaries and 25-year financial metrics
-  const { monthly, financials } = computeSimulationMetrics(hourlyResults, config);
+  const { monthly, financials } = computeSimulationMetrics(
+    hourlyResults,
+    config,
+    activeTariffDb
+  );
 
   return {
     hourly: hourlyResults,

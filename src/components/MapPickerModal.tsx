@@ -24,6 +24,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
   const [currentLat, setCurrentLat] = useState<number>(initialLocation.latitude);
   const [currentLon, setCurrentLon] = useState<number>(initialLocation.longitude);
   const [locationName, setLocationName] = useState<string>(initialLocation.name);
+  const [locationState, setLocationState] = useState<string | undefined>(initialLocation.state);
+  const [locationCountry, setLocationCountry] = useState<string | undefined>(initialLocation.country);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -34,6 +36,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
     setCurrentLat(initialLocation.latitude);
     setCurrentLon(initialLocation.longitude);
     setLocationName(initialLocation.name);
+    setLocationState(initialLocation.state);
+    setLocationCountry(initialLocation.country);
 
     const timer = setTimeout(() => {
       if (!mapContainerRef.current) return;
@@ -112,21 +116,25 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
         markerRef.current = null;
       }
     };
-  }, [isOpen, initialLocation.latitude, initialLocation.longitude, initialLocation.name]);
+  }, [isOpen, initialLocation.latitude, initialLocation.longitude, initialLocation.name, initialLocation.state, initialLocation.country]);
 
   const fetchAddressFromCoords = async (lat: number, lon: number) => {
     setIsReverseGeocoding(true);
+    setLocationState(undefined);
+    setLocationCountry(undefined);
     try {
       const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`;
       const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
       if (res.ok) {
         const data = await res.json();
         const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state_district || '';
-        const state = data.address?.state || '';
+        const state = data.address?.state || data.address?.state_district || '';
         const country = data.address?.country || '';
         const suburb = data.address?.suburb || data.address?.neighbourhood || '';
         const formatted = [suburb, city, state, country].filter(Boolean).join(', ') || data.display_name.split(',').slice(0, 3).join(',');
         setLocationName(formatted);
+        setLocationState(data.address?.state || data.address?.state_district || undefined);
+        setLocationCountry(data.address?.country || undefined);
       }
     } catch (e) {
       console.warn('Reverse geocode error:', e);
@@ -162,6 +170,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
     setCurrentLat(lat);
     setCurrentLon(lon);
     setLocationName(item.display_name.split(',').slice(0, 3).join(', '));
+    setLocationState(item.address?.state || item.address?.state_district || undefined);
+    setLocationCountry(item.address?.country || undefined);
     setSearchResults([]);
     setSearchQuery('');
 
@@ -176,6 +186,8 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
       name: locationName,
       latitude: currentLat,
       longitude: currentLon,
+      state: locationState,
+      country: locationCountry,
     });
     onClose();
   };

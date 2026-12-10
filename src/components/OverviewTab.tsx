@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Globe,
   IndianRupee,
+  Info,
 } from 'lucide-react';
 import { CompleteSimulationResults } from '../types/solar';
 import { formatINR } from '../lib/financial-engine';
@@ -25,14 +26,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
       ? Math.round(financials.annualGenerationKwh / config.systemCapacityKw)
       : 0;
 
-  const baselineRateInr = config.isOffGrid ? 22.0 : config.gridElectricityRateInr;
-  const netAnnualBillBeforeSolar = Math.round(
-    financials.annualLoadKwh * baselineRateInr
-  );
-  const netAnnualBillAfterSolar = Math.max(
-    0,
-    netAnnualBillBeforeSolar - financials.annualTotalSavingsInr
-  );
+  const netAnnualBillBeforeSolar = financials.annualBillWithoutSolarInr;
+  const netAnnualBillAfterSolar = financials.annualBillWithSolarInr;
 
   return (
     <div className="flex flex-col gap-5">
@@ -135,7 +130,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
               {formatINR(financials.twentyFiveYearSavingsInr)}
             </div>
             <div className="text-[11px] text-blue-700 font-mono font-medium mt-0.5">
-              ROI: {config.systemCostInr > 0 ? `${Math.round((financials.twentyFiveYearSavingsInr / config.systemCostInr) * 100)}%` : 'N/A'}
+              ROI: {financials.netCapexAfterSubsidyInr > 0 ? `${Math.round((financials.twentyFiveYearSavingsInr / financials.netCapexAfterSubsidyInr) * 100)}%` : 'N/A'}
             </div>
           </div>
         </div>
@@ -226,8 +221,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
                 <span className="text-emerald-700 font-semibold">{financials.solarFractionPercent}%</span>
               </div>
               <div className="flex justify-between">
-                <span>Grid Reliance:</span>
-                <span className="text-slate-800 font-semibold">{Math.max(0, 100 - financials.solarFractionPercent)}%</span>
+                <span>
+                  {config.isOffGrid && financials.lpspPercent !== undefined
+                    ? 'Unmet Demand (LPSP):'
+                    : 'Grid Reliance:'}
+                </span>
+                <span className="text-slate-800 font-semibold">
+                  {config.isOffGrid && financials.lpspPercent !== undefined
+                    ? `${financials.lpspPercent}%`
+                    : `${Math.max(0, 100 - financials.solarFractionPercent)}%`}
+                </span>
               </div>
             </div>
           </div>
@@ -244,7 +247,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
           <div className="flex-1 w-full flex flex-col gap-2">
             <div className="flex justify-between text-xs">
               <span className="text-slate-500 font-medium">
-                {config.isOffGrid ? 'Without Solar (Diesel Gen @ ₹22/unit):' : 'Without Solar (100% Grid):'}
+                {config.isOffGrid
+                  ? `Without Solar (Diesel Gen @ ₹${config.offGridDieselRateInr ?? 22}/unit):`
+                  : 'Without Solar (100% Grid):'}
               </span>
               <span className="font-mono font-bold text-slate-700">{formatINR(netAnnualBillBeforeSolar)}/year</span>
             </div>
@@ -270,11 +275,22 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
               <div
                 className="h-full bg-emerald-500 transition-all duration-700"
                 style={{
-                  width: `${netAnnualBillBeforeSolar > 0 ? Math.min(100, Math.max(5, (netAnnualBillAfterSolar / netAnnualBillBeforeSolar) * 100)) : 0}%`,
+                  width: `${
+                    netAnnualBillBeforeSolar > 0 && netAnnualBillAfterSolar > 0
+                      ? Math.min(100, Math.max(5, (netAnnualBillAfterSolar / netAnnualBillBeforeSolar) * 100))
+                      : 0
+                  }%`,
                 }}
               />
             </div>
           </div>
+        </div>
+
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500">
+          <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+          <span>
+            Base SERC schedules exclude monthly FPPCA/FAC fuel surcharges and time-of-day rebates. 3D terrace obstacle shadows act as visual layout aids and do not reduce the 8,760h yield calculation.
+          </span>
         </div>
       </div>
     </div>

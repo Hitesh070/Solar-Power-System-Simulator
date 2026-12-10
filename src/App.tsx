@@ -15,6 +15,12 @@ import {
 import { LocationData, PVSystemConfig, CompleteSimulationResults } from './types/solar';
 import { PRESETS, SystemPreset } from './lib/mock-presets';
 import { runSolarSimulation } from './lib/simulator';
+import {
+  getBundledIndiaTariffDatabase,
+  IndiaTariffDatabase,
+  loadIndiaTariffDatabase,
+  matchIndianStateTariff,
+} from './lib/india-tariffs';
 import { Navbar } from './components/Navbar';
 import { ConfigPanel } from './components/ConfigPanel';
 import { OverviewTab } from './components/OverviewTab';
@@ -33,6 +39,7 @@ export function App() {
 
   const [location, setLocation] = useState<LocationData>(defaultPreset.location);
   const [config, setConfig] = useState<PVSystemConfig>(defaultPreset.config);
+  const [tariffDb, setTariffDb] = useState<IndiaTariffDatabase>(getBundledIndiaTariffDatabase);
   const [results, setResults] = useState<CompleteSimulationResults | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
@@ -41,13 +48,30 @@ export function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const requestIdRef = useRef<number>(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    loadIndiaTariffDatabase().then((db) => {
+      if (!cancelled) {
+        setTariffDb(db);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const executeSimulation = useCallback(
-    async (loc: LocationData, cfg: PVSystemConfig, forceRefresh: boolean = false) => {
+    async (
+      loc: LocationData,
+      cfg: PVSystemConfig,
+      db: IndiaTariffDatabase,
+      forceRefresh: boolean = false
+    ) => {
       const currentReqId = ++requestIdRef.current;
       setIsLoading(true);
       setErrorMsg(null);
       try {
-        const simResults = await runSolarSimulation(loc, cfg, undefined, true, forceRefresh);
+        const simResults = await runSolarSimulation(loc, cfg, undefined, true, forceRefresh, db);
         if (currentReqId === requestIdRef.current) {
           setResults(simResults);
         }
@@ -66,8 +90,8 @@ export function App() {
   );
 
   useEffect(() => {
-    executeSimulation(location, config);
-  }, [executeSimulation, location, config]);
+    executeSimulation(location, config, tariffDb);
+  }, [executeSimulation, location, config, tariffDb]);
 
   const handleSelectPreset = (preset: SystemPreset) => {
     setLocation(preset.location);
@@ -80,10 +104,58 @@ export function App() {
 
   const handleUpdateLocation = (newLoc: LocationData) => {
     setLocation(newLoc);
+
+    const countryNorm = newLoc.country?.trim().toLowerCase();
+    const isExplicitlyNonIndia = Boolean(
+      countryNorm && countryNorm !== 'india' && countryNorm !== 'in'
+    );
+    const isIndiaLocation =
+      countryNorm === 'india' || countryNorm === 'in' || /\bindia\b/i.test(newLoc.name);
+
+    let matched = !isExplicitlyNonIndia
+      ? matchIndianStateTariff(newLoc.state, tariffDb)
+      : undefined;
+
+    if (!matched && !isExplicitlyNonIndia && newLoc.name) {
+      for (const part of newLoc.name.split(',')) {
+        const candidate = matchIndianStateTariff(part, tariffDb);
+        if (candidate) {
+          matched = candidate;
+          break;
+        }
+      }
+    }
+
+    if (matched) {
+      const targetState = matched;
+      setConfig((prev) => ({
+        ...prev,
+        tariffMode: 'india-slab',
+        stateCode: targetState.stateCode,
+        feedInTariffInr: targetState.exportCreditInr,
+        gridElectricityRateInr:
+          prev.loadProfileType === 'commercial'
+            ? targetState.commercialRateInr
+            : (targetState.domesticSlabs[targetState.domesticSlabs.length - 1]?.rateInr ??
+                prev.gridElectricityRateInr),
+      }));
+    } else if (isIndiaLocation) {
+      setConfig((prev) => ({
+        ...prev,
+        tariffMode: 'india-slab',
+      }));
+    } else if (isExplicitlyNonIndia) {
+      setConfig((prev) => ({
+        ...prev,
+        tariffMode: 'flat',
+        stateCode: undefined,
+        applyPmSuryaGharSubsidy: false,
+      }));
+    }
   };
 
   const handleRefresh = () => {
-    executeSimulation(location, config, true);
+    executeSimulation(location, config, tariffDb, true);
   };
 
   return (
@@ -105,6 +177,7 @@ export function App() {
           <ConfigPanel
             location={location}
             config={config}
+            tariffDb={tariffDb}
             onUpdateLocation={handleUpdateLocation}
             onUpdateConfig={handleUpdateConfig}
             onOpenMap={() => setIsMapOpen(true)}

@@ -9,13 +9,23 @@ import {
   ChevronUp,
   Map,
   IndianRupee,
+  ExternalLink,
 } from 'lucide-react';
 import { LocationData, PVSystemConfig } from '../types/solar';
-import { searchLocation } from '../lib/weather-api';
+import { GeocodingResult, searchLocation } from '../lib/weather-api';
+import {
+  calculatePmSuryaGharSubsidyInr,
+  getBundledIndiaTariffDatabase,
+  getCurrentIndianFiscalYear,
+  IndiaTariffDatabase,
+  isTariffDatasetStale,
+  matchIndianStateTariff,
+} from '../lib/india-tariffs';
 
 interface ConfigPanelProps {
   location: LocationData;
   config: PVSystemConfig;
+  tariffDb?: IndiaTariffDatabase;
   onUpdateLocation: (loc: LocationData) => void;
   onUpdateConfig: (newConfig: Partial<PVSystemConfig>) => void;
   onOpenMap: () => void;
@@ -24,12 +34,13 @@ interface ConfigPanelProps {
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   location,
   config,
+  tariffDb = getBundledIndiaTariffDatabase(),
   onUpdateLocation,
   onUpdateConfig,
   onOpenMap,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<GeocodingResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<'pv' | 'battery' | 'econ' | null>('pv');
 
@@ -42,17 +53,33 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     setIsSearching(false);
   };
 
-  const selectSearchResult = (item: any) => {
+  const selectSearchResult = (item: GeocodingResult) => {
     onUpdateLocation({
       name: item.displayName.split(',').slice(0, 3).join(', '),
       latitude: item.lat,
       longitude: item.lon,
+      state: item.state,
+      country: item.country,
     });
     setSearchResults([]);
     setSearchQuery('');
   };
 
   const recommendedTilt = Math.max(10, Math.min(35, Math.round(location.latitude)));
+  const activeStateTariff =
+    config.tariffMode === 'india-slab'
+      ? matchIndianStateTariff(config.stateCode, tariffDb)
+      : undefined;
+  const datasetStale = isTariffDatasetStale(tariffDb);
+  const currentFy = getCurrentIndianFiscalYear();
+  const isResidentialGridTied = !config.isOffGrid && config.loadProfileType !== 'commercial';
+  const liveSubsidyInr = calculatePmSuryaGharSubsidyInr(
+    config.systemCapacityKw,
+    isResidentialGridTied
+  );
+  const sortedStates = [...tariffDb.states].sort((a, b) =>
+    a.stateName.localeCompare(b.stateName)
+  );
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
@@ -401,11 +428,19 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               </label>
               <select
                 value={config.loadProfileType}
-                onChange={(e) =>
-                  onUpdateConfig({
-                    loadProfileType: e.target.value as PVSystemConfig['loadProfileType'],
-                  })
-                }
+                onChange={(e) => {
+                  const nextProfile = e.target.value as PVSystemConfig['loadProfileType'];
+                  const patch: Partial<PVSystemConfig> = { loadProfileType: nextProfile };
+                  if (activeStateTariff) {
+                    patch.gridElectricityRateInr =
+                      nextProfile === 'commercial'
+                        ? activeStateTariff.commercialRateInr
+                        : (activeStateTariff.domesticSlabs[
+                            activeStateTariff.domesticSlabs.length - 1
+                          ]?.rateInr ?? config.gridElectricityRateInr);
+                  }
+                  onUpdateConfig(patch);
+                }}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
               >
                 <option value="residential">Residential (Morning & Evening Peak)</option>
@@ -427,6 +462,157 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 Off-Grid Standalone System (No Grid)
               </span>
             </label>
+
+            {/* Editable Avoided Diesel Rate for Off-Grid */}
+            {config.isOffGrid && (
+              <div>
+                <label className="text-[11px] text-slate-500 block mb-1 font-medium">
+                  Avoided Diesel Cost (₹/unit):
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value={config.offGridDieselRateInr ?? 22}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    onUpdateConfig({ offGridDieselRateInr: Number.isNaN(val) ? 0 : val });
+                  }}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
+                />
+              </div>
+            )}
+
+            {/* State/UT Tariff Selector */}
+            <div>
+              <label className="text-[11px] text-slate-500 block mb-1 font-medium">
+                State / UT Tariff Schedule:
+              </label>
+              <select
+                value={activeStateTariff ? activeStateTariff.stateCode : ''}
+                onChange={(e) => {
+                  const code = e.target.value;
+                  if (!code) {
+                    onUpdateConfig({ tariffMode: 'flat', stateCode: undefined });
+                    return;
+                  }
+                  const selected = tariffDb.states.find((s) => s.stateCode === code);
+                  if (!selected) return;
+                  onUpdateConfig({
+                    tariffMode: 'india-slab',
+                    stateCode: selected.stateCode,
+                    feedInTariffInr: selected.exportCreditInr,
+                    gridElectricityRateInr:
+                      config.loadProfileType === 'commercial'
+                        ? selected.commercialRateInr
+                        : (selected.domesticSlabs[selected.domesticSlabs.length - 1]?.rateInr ??
+                            config.gridElectricityRateInr),
+                  });
+                }}
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900"
+              >
+                <option value="">Custom Flat Rate</option>
+                {sortedStates.map((s) => (
+                  <option key={s.stateCode} value={s.stateCode}>
+                    {s.stateName} ({s.regulator})
+                  </option>
+                ))}
+              </select>
+
+              {activeStateTariff && (
+                <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col gap-1.5 text-[11px]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="font-semibold text-slate-800 leading-tight">
+                        {activeStateTariff.discom}
+                      </span>
+                      <span className="bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold">
+                        {activeStateTariff.regulator}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold border ${
+                          datasetStale
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        {datasetStale
+                          ? `FY ${tariffDb.metadata.financialYear} (Check ${currentFy})`
+                          : `FY ${tariffDb.metadata.financialYear}`}
+                      </span>
+                    </div>
+                    <a
+                      href={activeStateTariff.sercUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-blue-600 hover:underline font-semibold inline-flex items-center gap-1 shrink-0 text-[10px]"
+                    >
+                      <span>SERC</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+
+                  {config.loadProfileType === 'commercial' ? (
+                    <div className="text-[10px] text-slate-600 font-mono">
+                      Commercial: ₹{activeStateTariff.commercialRateInr.toFixed(2)}/u, Export: ₹{activeStateTariff.exportCreditInr.toFixed(2)}/u
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-1">
+                      {(() => {
+                        let prev = 0;
+                        return activeStateTariff.domesticSlabs.map((slab, idx) => {
+                          const label =
+                            slab.upToUnits === null
+                              ? prev === 0
+                                ? 'All'
+                                : `>${prev}u`
+                              : `${prev === 0 ? 0 : prev + 1}-${slab.upToUnits}u`;
+                          if (slab.upToUnits !== null) prev = slab.upToUnits;
+                          return (
+                            <span
+                              key={idx}
+                              className="bg-white border border-slate-200 rounded px-1.5 py-0.5 font-mono text-[10px] text-slate-700"
+                            >
+                              {label}: ₹{slab.rateInr.toFixed(2)}
+                            </span>
+                          );
+                        });
+                      })()}
+                      {(activeStateTariff.fixedChargePerKwMonthInr > 0 ||
+                        activeStateTariff.dutyPercent > 0) && (
+                        <span className="text-[10px] text-slate-500 w-full mt-0.5">
+                          Fixed: ₹{activeStateTariff.fixedChargePerKwMonthInr}/kW/mo, Duty: {activeStateTariff.dutyPercent}%
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* PM Surya Ghar Subsidy Checkbox (Residential Grid-Tied) */}
+            {isResidentialGridTied && (
+              <label className="flex items-start gap-2 cursor-pointer bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 hover:bg-emerald-50 transition">
+                <input
+                  type="checkbox"
+                  checked={Boolean(config.applyPmSuryaGharSubsidy)}
+                  onChange={(e) =>
+                    onUpdateConfig({ applyPmSuryaGharSubsidy: e.target.checked })
+                  }
+                  className="w-4 h-4 accent-emerald-600 rounded mt-0.5"
+                />
+                <div className="flex flex-col text-xs">
+                  <span className="text-slate-800 font-medium">
+                    Apply PM Surya Ghar Subsidy (up to ₹78,000)
+                  </span>
+                  <span className="text-[11px] font-mono font-semibold text-emerald-700">
+                    CFA for {config.systemCapacityKw.toFixed(1)} kWp: ₹
+                    {liveSubsidyInr.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </label>
+            )}
 
             {/* Tariffs */}
             <div className="grid grid-cols-2 gap-2">

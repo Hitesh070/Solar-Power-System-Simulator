@@ -20,8 +20,8 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
   const totalRange = Math.max(1, maxCash - minCash);
 
   const roiPercent =
-    config.systemCostInr > 0
-      ? Math.round((financials.twentyFiveYearSavingsInr / config.systemCostInr) * 100)
+    financials.netCapexAfterSubsidyInr > 0
+      ? Math.round((financials.twentyFiveYearSavingsInr / financials.netCapexAfterSubsidyInr) * 100)
       : 0;
 
   return (
@@ -62,7 +62,9 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
             <span className="text-sm font-sans text-slate-500 font-normal">/unit</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Your generation cost vs utility grid retail rate of ₹{config.gridElectricityRateInr}/unit.
+            {config.isOffGrid
+              ? `Your generation cost vs avoided diesel rate of ₹${config.offGridDieselRateInr ?? 22}/unit.`
+              : `Your generation cost vs utility grid retail rate of ₹${config.gridElectricityRateInr}/unit.`}
           </p>
         </div>
 
@@ -202,6 +204,22 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
               <span className="text-slate-600">Total Upfront System Capex:</span>
               <span className="font-mono font-bold text-slate-900">{formatINR(config.systemCostInr)}</span>
             </div>
+            {financials.pmSuryaGharSubsidyInr > 0 && (
+              <>
+                <div className="flex justify-between py-2 border-b border-slate-100">
+                  <span className="text-emerald-700 font-medium">PM Surya Ghar CFA Subsidy:</span>
+                  <span className="font-mono text-emerald-700 font-semibold">
+                    -{formatINR(financials.pmSuryaGharSubsidyInr)}
+                  </span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-slate-100">
+                  <span className="text-slate-800 font-semibold">Net Capex After Subsidy:</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {formatINR(financials.netCapexAfterSubsidyInr)}
+                  </span>
+                </div>
+              </>
+            )}
             <div className="flex justify-between py-2 border-b border-slate-100">
               <span className="text-slate-600">PV Modules & Racking (~60%):</span>
               <span className="font-mono text-slate-700">{formatINR(Math.round(config.systemCostInr * 0.6))}</span>
@@ -240,11 +258,20 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
           <ul className="space-y-2.5 text-xs text-slate-600">
             <li className="flex items-start gap-2">
               <span className="text-slate-900 font-bold">•</span>
-              <span><strong>Module Degradation:</strong> 0.5% per annum standard warranty performance decay.</span>
+              <span>
+                <strong>Module Degradation:</strong> {config.annualDegradationPercent}% per annum warranty performance decay.
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-slate-900 font-bold">•</span>
-              <span><strong>Utility Tariff Escalation:</strong> 3.5% compounding annual grid price inflation.</span>
+              <span>
+                <strong>Tariff Mode & Escalation:</strong>{' '}
+                {config.isOffGrid
+                  ? `Off-grid avoided diesel @ ₹${(config.offGridDieselRateInr ?? 22).toFixed(2)}/unit with 4.0% annual fuel escalation.`
+                  : config.tariffMode === 'india-slab' && config.loadProfileType !== 'commercial'
+                    ? `Indian State/UT progressive slab billing${config.stateCode ? ` (${config.stateCode})` : ''} with 3.5% compounding annual tariff inflation.`
+                    : `Flat grid tariff @ ₹${config.gridElectricityRateInr.toFixed(2)}/unit with 3.5% compounding annual tariff inflation.`}
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-slate-900 font-bold">•</span>
@@ -252,11 +279,18 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-slate-900 font-bold">•</span>
-              <span><strong>Net Metering / Export Credit:</strong> Credited at ₹{config.feedInTariffInr.toFixed(2)}/unit.</span>
+              <span>
+                <strong>Net Metering / Export Credit:</strong>{' '}
+                {config.isOffGrid
+                  ? 'Disabled in standalone off-grid mode.'
+                  : `Credited at ₹${config.feedInTariffInr.toFixed(2)}/unit.`}
+              </span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-slate-900 font-bold">•</span>
-              <span><strong>Carbon Avoidance:</strong> 0.71 kg CO₂/kWh grid intensity factor.</span>
+              <span>
+                <strong>Carbon Avoidance:</strong> {financials.co2FactorKgPerKwh.toFixed(3)} kg CO₂/kWh grid intensity factor (CEA Version 22.0, FY 2025-26).
+              </span>
             </li>
           </ul>
         </div>

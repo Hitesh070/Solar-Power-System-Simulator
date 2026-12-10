@@ -157,12 +157,17 @@ export const MonthlyYieldTab: React.FC<MonthlyYieldTabProps> = ({ results }) => 
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono text-slate-700">
               {monthly.map((m) => {
-                const effectiveRetailRate = config.isOffGrid ? 22.0 : config.gridElectricityRateInr;
+                const effectiveRetailRate = config.isOffGrid
+                  ? (config.offGridDieselRateInr ?? 22.0)
+                  : config.gridElectricityRateInr;
                 const effectiveExportRate = config.isOffGrid ? 0 : config.feedInTariffInr;
-                const savings = Math.round(
-                  m.selfConsumptionKwh * effectiveRetailRate +
-                  m.gridExportKwh * effectiveExportRate
-                );
+                const savings =
+                  m.billSavingsInr !== undefined
+                    ? m.billSavingsInr
+                    : Math.round(
+                        m.selfConsumptionKwh * effectiveRetailRate +
+                          m.gridExportKwh * effectiveExportRate
+                      );
                 return (
                   <tr key={m.month} className="hover:bg-slate-50/80 transition">
                     <td className="px-4 py-3 font-sans font-semibold text-slate-900">{m.monthName}</td>
