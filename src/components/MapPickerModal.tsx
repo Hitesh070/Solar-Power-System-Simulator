@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { MapPin, Search, Check, X, Crosshair, Loader2 } from 'lucide-react';
 import { LocationData } from '../types/solar';
 
@@ -93,6 +94,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
 
         mapInstanceRef.current = map;
         markerRef.current = marker;
+        requestAnimationFrame(() => map.invalidateSize());
       } else {
         mapInstanceRef.current.invalidateSize();
         mapInstanceRef.current.setView([initialLocation.latitude, initialLocation.longitude], 12);
@@ -104,8 +106,13 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
 
     return () => {
       clearTimeout(timer);
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        markerRef.current = null;
+      }
     };
-  }, [isOpen, initialLocation.latitude, initialLocation.longitude]);
+  }, [isOpen, initialLocation.latitude, initialLocation.longitude, initialLocation.name]);
 
   const fetchAddressFromCoords = async (lat: number, lon: number) => {
     setIsReverseGeocoding(true);

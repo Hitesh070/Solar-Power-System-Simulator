@@ -25,8 +25,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
       ? Math.round(financials.annualGenerationKwh / config.systemCapacityKw)
       : 0;
 
+  const baselineRateInr = config.isOffGrid ? 22.0 : config.gridElectricityRateInr;
   const netAnnualBillBeforeSolar = Math.round(
-    financials.annualLoadKwh * config.gridElectricityRateInr
+    financials.annualLoadKwh * baselineRateInr
   );
   const netAnnualBillAfterSolar = Math.max(
     0,
@@ -242,7 +243,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
         <div className="flex flex-col md:flex-row items-center gap-5">
           <div className="flex-1 w-full flex flex-col gap-2">
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500 font-medium">Without Solar (100% Grid):</span>
+              <span className="text-slate-500 font-medium">
+                {config.isOffGrid ? 'Without Solar (Diesel Gen @ ₹22/unit):' : 'Without Solar (100% Grid):'}
+              </span>
               <span className="font-mono font-bold text-slate-700">{formatINR(netAnnualBillBeforeSolar)}/year</span>
             </div>
             <div className="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
@@ -254,7 +257,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
 
           <div className="flex-1 w-full flex flex-col gap-2">
             <div className="flex justify-between text-xs">
-              <span className="text-emerald-700 font-semibold">With Solar Net-Metering:</span>
+              <span className="text-emerald-700 font-semibold">
+                {config.isOffGrid
+                  ? 'With Solar + Battery System:'
+                  : config.feedInTariffInr > 0
+                    ? 'With Solar Net-Metering:'
+                    : 'With Solar Self-Consumption:'}
+              </span>
               <span className="font-mono font-bold text-emerald-700">{formatINR(netAnnualBillAfterSolar)}/year</span>
             </div>
             <div className="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
