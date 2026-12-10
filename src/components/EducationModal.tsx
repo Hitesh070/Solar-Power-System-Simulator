@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, BookOpen, Sun, Compass, Zap, Battery, ExternalLink } from 'lucide-react';
+import { X, BookOpen, Sun, Compass, Zap, Battery, IndianRupee, ExternalLink } from 'lucide-react';
 
 interface EducationModalProps {
   isOpen: boolean;
@@ -28,7 +28,7 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
           <div>
             <h2 className="text-xl font-bold text-slate-900">Photovoltaic Physics & Computational Principles</h2>
             <p className="text-xs text-slate-500">
-              Understanding the mathematics, transposition models, and thermodynamics powering HI Grid.
+              Solar geometry, POA transposition, cell thermodynamics, battery dispatch, and Indian grid economics.
             </p>
           </div>
         </div>
@@ -65,33 +65,35 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
               <Compass className="w-4 h-4 text-sky-600" /> 2. Transposition Model: Plane of Array (POA) with ASHRAE IAM
             </h3>
             <p className="mb-2">
-              To simulate sunlight striking a tilted rooftop array, HI Grid applies the <strong>Hay-Davies transposition model</strong> coupled with physical <strong>Incidence Angle Modifier (IAM)</strong> glass transmission curves:
+              To model sunlight striking a tilted rooftop array, HI Grid applies the <strong>Hay-Davies transposition model</strong> with an <strong>ASHRAE Incidence Angle Modifier (IAM, b₀ = 0.05)</strong> and eccentricity-corrected extraterrestrial irradiance:
             </p>
-            <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-sky-800 my-2 shadow-sm">
-              POA = I_beam × IAM(&theta;) + I_diffuse + I_ground<br />
-              IAM(&theta;) = 1 - 0.05 × (1 / cos &theta; - 1)<br />
-              I_beam = DNI × max(0, cos &theta;)<br />
+            <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-sky-800 my-2 shadow-sm overflow-x-auto">
+              POA = I_beam + I_diffuse + I_ground<br />
+              I_beam = DNI × max(0, cos &theta;) × IAM(&theta;)<br />
+              IAM(&theta;) = 1 - 0.05 × (1 / cos &theta; - 1) &nbsp;(for &theta; &lt; 80&deg;, tapers to 0 at 90&deg;)<br />
+              I_diffuse = DHI × [A_i × (cos &theta; / max(0.087, cos &theta;_z)) + (1 - A_i) × ((1 + cos &beta;) / 2)]<br />
+              A_i = clamp(DNI / I_0, 0, 1), &nbsp;I_0 = 1361 × (1 + 0.033 × cos(2&pi;n / 365))<br />
               I_ground = GHI × &rho; × ((1 - cos &beta;) / 2)
             </div>
             <p className="text-slate-500">
-              Where &theta; is the Angle of Incidence (AOI), &beta; is panel tilt, and &rho; &asymp; 0.20 is standard ground albedo.
+              Where &theta; is Angle of Incidence (AOI), &theta;_z is solar zenith angle, &beta; is panel tilt, n is day of year, and &rho; = 0.20 is ground albedo.
             </p>
           </div>
 
           {/* Section 3: Cell Temperature & Faiman Model */}
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
             <h3 className="text-sm font-bold text-emerald-700 mb-2 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-emerald-600" /> 3. Operating Cell Temperature (Faiman Model - IEC 61853)
+              <Zap className="w-4 h-4 text-emerald-600" /> 3. Operating Cell Temperature (Faiman Model, IEC 61853)
             </h3>
             <p className="mb-2">
-              Under sunlight, dark silicon cells heat up significantly higher than ambient air. HI Grid implements the empirical <strong>Faiman heat transfer model</strong>:
+              Dark silicon cells heat above ambient air under sunlight. HI Grid implements the <strong>Faiman heat transfer model</strong>:
             </p>
-            <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-emerald-800 my-2 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-emerald-800 my-2 shadow-sm overflow-x-auto">
               T_cell = T_amb + POA / (U_0 + U_1 × v_roof)<br />
-              U_0 = 25.0 W/m²K, U_1 = 6.84 W/m²K/(m/s), v_roof ≈ 0.76 × v_10m
+              U_0 = 25.0 W/m²K, U_1 = 6.84 W/m²K/(m/s), v_roof = max(0.2, 0.76 × v_10m)
             </div>
             <p className="text-slate-500">
-              Standard open-rack coefficients calibrate precisely to 45°C NOCT under standard reference conditions. Voltage derating of <strong className="text-slate-900">-0.35%/°C</strong> is applied for cell temperatures above 25°C STC.
+              Open-rack coefficients calibrate to 45°C NOCT at 800 W/m², 20°C ambient, and 1.316 m/s 10m wind. Power derating (default <strong className="text-slate-900">-0.35%/°C</strong>) applies relative to 25°C STC, followed by system loss derating and a part-load inverter efficiency curve with AC clipping.
             </p>
           </div>
 
@@ -101,20 +103,38 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
               <Battery className="w-4 h-4 text-purple-600" /> 4. Battery Storage & Diurnal Dispatch Hierarchy
             </h3>
             <p className="mb-2">
-              Energy is dispatched instantaneously following priority rules:
+              Hourly energy dispatch follows four priority rules:
             </p>
             <ol className="list-decimal list-inside space-y-1.5 text-slate-600 pl-1">
               <li><strong className="text-slate-900">Priority 1:</strong> Solar AC power directly covers household demand.</li>
-              <li><strong className="text-slate-900">Priority 2:</strong> Any surplus power charges the battery bank up to maximum C-rate power and capacity.</li>
-              <li><strong className="text-slate-900">Priority 3:</strong> Once battery reaches 100% SoC, excess is exported to the grid for feed-in credits.</li>
-              <li><strong className="text-slate-900">Priority 4:</strong> At night or during cloudy periods, the battery discharges to cover demand down to reserve floor.</li>
+              <li><strong className="text-slate-900">Priority 2:</strong> Surplus power charges the battery bank up to maximum C-rate power and usable capacity.</li>
+              <li><strong className="text-slate-900">Priority 3:</strong> Once the battery reaches 100% SoC, excess exports to the grid for feed-in credits (or is curtailed off-grid).</li>
+              <li><strong className="text-slate-900">Priority 4:</strong> When solar falls short of demand, the battery discharges down to the reserve floor; any remaining deficit is imported from the grid (or logged as unmet load off-grid).</li>
             </ol>
+          </div>
+
+          {/* Section 5: Indian Grid Tariffs, PM Surya Ghar & Carbon Offset */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-amber-700 mb-2 flex items-center gap-2">
+              <IndianRupee className="w-4 h-4 text-amber-600" /> 5. Indian Grid Tariffs, PM Surya Ghar Subsidy & Carbon Offset
+            </h3>
+            <ul className="list-disc list-inside space-y-1.5 text-slate-600 pl-1">
+              <li>
+                <strong className="text-slate-900">36 State/UT Unit-Slab Engine (FY 2025-26):</strong> For residential grid-tied Indian sites, monthly net grid import (after 1:1 import/export unit offset) is billed through state SERC/DISCOM domestic slabs, fixed charges, and electricity duty. Surplus exported units earn the state feed-in/APPC credit. Commercial and non-India locations use flat tariffs.
+              </li>
+              <li>
+                <strong className="text-slate-900">PM Surya Ghar CFA Toggle:</strong> Optional residential grid-tied subsidy deducts ₹30,000 (1 kW), ₹60,000 (2 kW), or ₹78,000 (&ge;3 kW cap) from Year 0 turnkey CAPEX in payback and LCOE calculations.
+              </li>
+              <li>
+                <strong className="text-slate-900">CEA India Grid CO₂ Factor:</strong> Annual avoided emissions use the CEA Version 22.0 (FY 2025-26 weighted average) emission factor of <strong className="text-slate-900">0.675 kg CO₂/kWh</strong>.
+              </li>
+            </ul>
           </div>
 
           {/* External References & Benchmarks */}
           <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <span className="text-[11px] text-slate-400">
-              Calibrated against NREL PVWatts & PVlib Open-Source Standards.
+              Validated against NREL SPA (Reda &amp; Andreas 2004), NREL PVWatts, and pvlib standards.
             </span>
             <div className="flex items-center gap-3">
               <a
