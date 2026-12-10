@@ -4,11 +4,39 @@ import {
   FinancialMetrics,
   PVSystemConfig,
 } from '../types/solar';
+import {
+  CEA_CO2_FACTOR_KG_PER_KWH,
+  calculateMonthlyDomesticSlabBill,
+  calculatePmSuryaGharSubsidyInr,
+  getBundledIndiaTariffDatabase,
+  IndiaTariffDatabase,
+  matchIndianStateTariff,
+  StateTariff,
+} from './india-tariffs';
 
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
+
+function evaluateSlabMonth(
+  m: MonthlySummary,
+  tariff: StateTariff,
+  sanctionedLoadKw: number,
+  degradationFactor: number,
+  tariffFactor: number
+) {
+  const preSolarBill =
+    calculateMonthlyDomesticSlabBill(m.loadKwh, tariff, sanctionedLoadKw) * tariffFactor;
+  const monthImport = m.gridImportKwh + m.selfConsumptionKwh * (1 - degradationFactor);
+  const monthExport = m.gridExportKwh * degradationFactor;
+  const netImport = Math.max(0, monthImport - monthExport);
+  const netSurplus = Math.max(0, monthExport - monthImport);
+  const postSolarGridBill =
+    calculateMonthlyDomesticSlabBill(netImport, tariff, sanctionedLoadKw) * tariffFactor;
+  const exportCredit = netSurplus * tariff.exportCreditInr;
+  return { preSolarBill, postSolarGridBill, exportCredit };
+}
 
 /**
  * Computes 12-month aggregated summaries and 25-year financial metrics.
@@ -16,7 +44,8 @@ const MONTH_NAMES = [
  */
 export function computeSimulationMetrics(
   hourly: HourlySimulationResult[],
-  config: PVSystemConfig
+  config: PVSystemConfig,
+  tariffDb: IndiaTariffDatabase = getBundledIndiaTariffDatabase()
 ): { monthly: MonthlySummary[]; financials: FinancialMetrics } {
   const monthlyMap = new Map<number, {
     solarYieldKwh: number;
@@ -141,12 +170,63 @@ export function computeSimulationMetrics(
   );
 
   // Financial calculations in INR
-  // Self-consumed solar offsets DISCOM retail power bill (or avoided diesel @ ₹22/kWh for off-grid)
-  const effectiveRetailRate = isOffGrid ? 22.0 : config.gridElectricityRateInr;
-  const annualGridSavingsInr = Math.round(annualSelfConsumptionKwh * effectiveRetailRate);
-  
-  // Surplus units exported to grid credited at feed-in rate (0 for off-grid)
-  const annualFeedInRevenueInr = isOffGrid ? 0 : Math.round(annualGridExportKwh * config.feedInTariffInr);
+  // Self-consumed solar offsets DISCOM retail power bill (or avoided diesel @ ₹22/kWh default for off-grid)
+  const effectiveRetailRate = isOffGrid
+    ? (config.offGridDieselRateInr ?? 22.0)
+    : config.gridElectricityRateInr;
+
+  const matchedStateTariff =
+    config.tariffMode === 'india-slab' && !isOffGrid && config.loadProfileType !== 'commercial'
+      ? matchIndianStateTariff(config.stateCode, tariffDb)
+      : undefined;
+  const sanctionedLoadKw = Math.max(1, Math.round(config.systemCapacityKw));
+
+  let annualGridSavingsInr: number;
+  let annualFeedInRevenueInr: number;
+  let annualBillWithoutSolarInr: number;
+  let annualBillWithSolarInr: number;
+
+  if (matchedStateTariff) {
+    let preSolarSum = 0;
+    let postSolarNetSum = 0;
+    let gridSavingsSum = 0;
+    let exportCreditSum = 0;
+
+    for (const m of monthly) {
+      const { preSolarBill, postSolarGridBill, exportCredit } = evaluateSlabMonth(
+        m,
+        matchedStateTariff,
+        sanctionedLoadKw,
+        1,
+        1
+      );
+      const monthGridSavings = preSolarBill - postSolarGridBill;
+      m.billSavingsInr = Math.round(monthGridSavings + exportCredit);
+
+      preSolarSum += preSolarBill;
+      postSolarNetSum += postSolarGridBill - exportCredit;
+      gridSavingsSum += monthGridSavings;
+      exportCreditSum += exportCredit;
+    }
+
+    annualGridSavingsInr = Math.round(gridSavingsSum);
+    annualFeedInRevenueInr = Math.round(exportCreditSum);
+    annualBillWithoutSolarInr = Math.round(preSolarSum);
+    annualBillWithSolarInr = Math.round(postSolarNetSum);
+  } else {
+    for (const m of monthly) {
+      const monthGridSavings = m.selfConsumptionKwh * effectiveRetailRate;
+      const monthExport = isOffGrid ? 0 : m.gridExportKwh * config.feedInTariffInr;
+      m.billSavingsInr = Math.round(monthGridSavings + monthExport);
+    }
+
+    annualGridSavingsInr = Math.round(annualSelfConsumptionKwh * effectiveRetailRate);
+    annualFeedInRevenueInr = isOffGrid ? 0 : Math.round(annualGridExportKwh * config.feedInTariffInr);
+    annualBillWithoutSolarInr = Math.round(annualLoadKwh * effectiveRetailRate);
+    annualBillWithSolarInr = Math.round(
+      annualBillWithoutSolarInr - (annualGridSavingsInr + annualFeedInRevenueInr)
+    );
+  }
 
   const annualTotalSavingsInr = annualGridSavingsInr + annualFeedInRevenueInr;
 
@@ -158,16 +238,23 @@ export function computeSimulationMetrics(
     ? Math.min(100, Math.round((annualSelfConsumptionKwh / annualLoadKwh) * 100))
     : 0;
 
+  // PM Surya Ghar Central Financial Assistance (optional residential grid-tied toggle)
+  const isResidentialGridTied = !isOffGrid && config.loadProfileType !== 'commercial';
+  const pmSuryaGharSubsidyInr = config.applyPmSuryaGharSubsidy
+    ? calculatePmSuryaGharSubsidyInr(config.systemCapacityKw, isResidentialGridTied)
+    : 0;
+  const netCapexAfterSubsidyInr = Math.max(0, config.systemCostInr - pmSuryaGharSubsidyInr);
+
   // 25-Year Cumulative Cash Flow Model for India
   // Standard financial parameters: 6% real discount rate, 3.5% tariff escalation
   const discountRate = 0.06;
   const utilityEscalationRate = isOffGrid ? 0.04 : 0.035;
   const degradationRate = config.annualDegradationPercent / 100; // 0.5%/yr
-  
+
   // Hardware lifecycle replacements:
   const inverterReplacementYear = 12;
   const inverterCostInr = Math.round(config.inverterCapacityKw * 10000); // ~₹10,000/kW
-  
+
   // Battery replacement at Year 10 (LFP ~10-year / 6,000 cycle lifespan)
   const batteryReplacementYear = 10;
   const batteryReplacementCostInr = config.hasBattery
@@ -176,27 +263,40 @@ export function computeSimulationMetrics(
 
   const omCostPerYearBase = Math.round(config.systemCapacityKw * 500); // ₹500/kW/yr maintenance
 
-  const yearlyCashFlow: number[] = [-config.systemCostInr];
-  let cumulativeCash = -config.systemCostInr;
+  const yearlyCashFlow: number[] = [-netCapexAfterSubsidyInr];
+  let cumulativeCash = -netCapexAfterSubsidyInr;
   let discountedEnergySum = 0;
-  let discountedCostSum = config.systemCostInr;
+  let discountedCostSum = netCapexAfterSubsidyInr;
   let paybackPeriodYears = 99;
 
   for (let year = 1; year <= 25; year++) {
     const degradationFactor = Math.pow(1 - degradationRate, year - 1);
     const yearSolarKwh = annualGenerationKwh * degradationFactor;
-    const yearSelfConsumptionKwh = annualSelfConsumptionKwh * degradationFactor;
-    const yearExportKwh = annualGridExportKwh * degradationFactor;
-
     const tariffFactor = Math.pow(1 + utilityEscalationRate, year - 1);
-    const currentRate = effectiveRetailRate * tariffFactor;
-    const currentExportRate = config.feedInTariffInr; // Feed-in tariffs are typically flat contracted
 
-    const yearSavings = (yearSelfConsumptionKwh * currentRate) + (yearExportKwh * currentExportRate);
-    
+    let yearSavings = 0;
+    if (matchedStateTariff) {
+      for (const m of monthly) {
+        const { preSolarBill, postSolarGridBill, exportCredit } = evaluateSlabMonth(
+          m,
+          matchedStateTariff,
+          sanctionedLoadKw,
+          degradationFactor,
+          tariffFactor
+        );
+        yearSavings += (preSolarBill - postSolarGridBill) + exportCredit;
+      }
+    } else {
+      const yearSelfConsumptionKwh = annualSelfConsumptionKwh * degradationFactor;
+      const yearExportKwh = annualGridExportKwh * degradationFactor;
+      const currentRate = effectiveRetailRate * tariffFactor;
+      const currentExportRate = isOffGrid ? 0 : config.feedInTariffInr;
+      yearSavings = (yearSelfConsumptionKwh * currentRate) + (yearExportKwh * currentExportRate);
+    }
+
     // O&M with mild 3% inflation
     let yearExpenses = Math.round(omCostPerYearBase * Math.pow(1.03, year - 1));
-    
+
     if (year === inverterReplacementYear) {
       yearExpenses += inverterCostInr;
     }
@@ -210,7 +310,8 @@ export function computeSimulationMetrics(
 
     if (cumulativeCash >= 0 && paybackPeriodYears === 99) {
       const prevCash = yearlyCashFlow[year - 1];
-      const fraction = Math.abs(prevCash) / (cumulativeCash - prevCash);
+      const denom = cumulativeCash - prevCash;
+      const fraction = denom > 0 ? Math.abs(prevCash) / denom : 0;
       paybackPeriodYears = Math.round((year - 1 + fraction) * 10) / 10;
     }
 
@@ -222,8 +323,8 @@ export function computeSimulationMetrics(
   if (paybackPeriodYears === 99 && cumulativeCash < 0) {
     paybackPeriodYears = 99;
   } else if (paybackPeriodYears === 99) {
-    paybackPeriodYears = config.systemCostInr > 0 && annualTotalSavingsInr > 0
-      ? Math.round((config.systemCostInr / annualTotalSavingsInr) * 10) / 10
+    paybackPeriodYears = netCapexAfterSubsidyInr > 0 && annualTotalSavingsInr > 0
+      ? Math.round((netCapexAfterSubsidyInr / annualTotalSavingsInr) * 10) / 10
       : 25;
   }
 
@@ -238,8 +339,9 @@ export function computeSimulationMetrics(
     ? Math.round((discountedCostSum / discountedEnergySum) * 100) / 100
     : 2.80;
 
-  // Environmental Metrics for India (CEA grid emissions factor: ~0.71 kg CO2/kWh in India)
-  const carbonOffsetTonnesPerYear = Math.round((annualGenerationKwh * 0.71) / 100) / 10;
+  // Environmental Metrics for India (CEA Version 22.0 FY 2025-26 weighted average: 0.675 kg CO2/kWh)
+  const co2FactorKgPerKwh = CEA_CO2_FACTOR_KG_PER_KWH;
+  const carbonOffsetTonnesPerYear = Math.round((annualGenerationKwh * co2FactorKgPerKwh) / 100) / 10;
   const equivalentTreesPlanted = Math.round(carbonOffsetTonnesPerYear * 45);
 
   return {
@@ -259,6 +361,11 @@ export function computeSimulationMetrics(
       equivalentTreesPlanted,
       yearlyCashFlow,
       lpspPercent,
+      pmSuryaGharSubsidyInr,
+      netCapexAfterSubsidyInr,
+      annualBillWithoutSolarInr,
+      annualBillWithSolarInr,
+      co2FactorKgPerKwh,
     },
   };
 }

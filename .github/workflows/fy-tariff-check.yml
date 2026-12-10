@@ -1,0 +1,119 @@
+name: India FY Tariff & CEA Policy Check
+
+on:
+  schedule:
+    # Quarterly check: Jan 15, Apr 15, Jul 15, Oct 15 at 06:00 UTC (11:30 IST)
+    - cron: '0 6 15 1,4,7,10 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-fy-tariffs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Evaluate Indian FY and probe CEA/MNRE/CERC portals
+        id: check
+        run: |
+          node -e '
+          const fs = require("fs");
+          const pubRaw = fs.readFileSync("public/india-tariffs.json", "utf8");
+          const srcRaw = fs.readFileSync("src/data/india-tariffs.json", "utf8");
+          const parityOk = pubRaw === srcRaw;
+          const db = JSON.parse(pubRaw);
+          const datasetFy = db.metadata.financialYear;
+
+          const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+          const month = istNow.getUTCMonth() + 1;
+          const year = istNow.getUTCFullYear();
+          const startYear = month >= 4 ? year : year - 1;
+          const currentFy = `${startYear}-${String((startYear + 1) % 100).padStart(2, "0")}`;
+          const rolloverNeeded = datasetFy !== currentFy;
+
+          console.log("Dataset FY:", datasetFy, "| Current Indian FY:", currentFy, "| Parity:", parityOk);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `dataset_fy=${datasetFy}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `current_fy=${currentFy}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `rollover_needed=${rolloverNeeded}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `parity_ok=${parityOk}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `cea_version=${db.metadata.ceaVersion}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `co2_factor=${db.metadata.co2FactorKgPerKwh}\n`);
+          '
+
+          probe_url() {
+            local label="$1"
+            local url="$2"
+            local code
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 -L "$url" || echo "000")
+            echo "${label}: HTTP ${code} (${url})"
+          }
+
+          {
+            probe_url "CEA" "https://cea.nic.in"
+            probe_url "MNRE" "https://mnre.gov.in"
+            probe_url "CERC" "https://cercind.gov.in"
+          } > portal_status.txt
+          cat portal_status.txt
+
+      - name: Open or update GitHub issue on FY rollover or parity mismatch
+        if: steps.check.outputs.rollover_needed == 'true' || steps.check.outputs.parity_ok == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const portalStatus = fs.readFileSync('portal_status.txt', 'utf8').trim();
+            const datasetFy = '${{ steps.check.outputs.dataset_fy }}';
+            const currentFy = '${{ steps.check.outputs.current_fy }}';
+            const parityOk = '${{ steps.check.outputs.parity_ok }}';
+            const ceaVersion = '${{ steps.check.outputs.cea_version }}';
+            const co2Factor = '${{ steps.check.outputs.co2_factor }}';
+
+            const title = `[FY Tariff Check] Update India tariff dataset for FY ${currentFy}`;
+            const body = [
+              `Automated quarterly check detected a fiscal year rollover or dataset sync issue.`,
+              ``,
+              `- **Dataset Financial Year:** \`${datasetFy}\``,
+              `- **Current Indian Financial Year:** \`${currentFy}\``,
+              `- **Public/Src JSON Parity:** \`${parityOk}\``,
+              `- **Current CEA CO2 Baseline:** \`${co2Factor} kg CO2/kWh\` (${ceaVersion})`,
+              ``,
+              `### Official Portal Reachability`,
+              '```text',
+              portalStatus,
+              '```',
+              ``,
+              `### Action Checklist`,
+              `- [ ] Verify updated SERC/JERC retail & rooftop net-metering orders for FY ${currentFy} across all 36 states/UTs`,
+              `- [ ] Check CEA CO2 Baseline Database for any revision beyond ${ceaVersion}`,
+              `- [ ] Check MNRE PM Surya Ghar CFA cap updates`,
+              `- [ ] Update \`src/data/india-tariffs.json\` and \`public/india-tariffs.json\` identically`
+            ].join('\n');
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+
+            const existing = openIssues.find((i) => i.title.startsWith('[FY Tariff Check]'));
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                title,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }

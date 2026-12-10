@@ -29,6 +29,8 @@ export interface GeocodingResult {
   lat: number;
   lon: number;
   displayName: string;
+  state?: string;
+  country?: string;
 }
 
 /**
@@ -55,6 +57,8 @@ export async function searchLocation(query: string): Promise<GeocodingResult[]> 
       lat: parseFloat(item.lat),
       lon: parseFloat(item.lon),
       displayName: item.display_name,
+      state: item.address?.state || item.address?.state_district || undefined,
+      country: item.address?.country || undefined,
     }));
   } catch (err) {
     console.warn('Geocoding search failed, fallback to local search:', err);

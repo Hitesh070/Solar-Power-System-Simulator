@@ -1,0 +1,729 @@
+{
+  "metadata": {
+    "financialYear": "2025-26",
+    "lastVerified": "2026-12-10",
+    "co2FactorKgPerKwh": 0.675,
+    "ceaVersion": "Version 22.0 (Aug 2026)"
+  },
+  "states": [
+    {
+      "stateCode": "KA",
+      "stateName": "Karnataka",
+      "discom": "BESCOM (Bangalore Electricity Supply Company)",
+      "regulator": "KERC",
+      "sercUrl": "https://kerc.karnataka.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": null, "rateInr": 5.80 }
+      ],
+      "fixedChargePerKwMonthInr": 145,
+      "dutyPercent": 9,
+      "commercialRateInr": 7.10,
+      "exportCreditInr": 3.89,
+      "note": "Flat LT-1/LT-2 energy rate; 9% ED; Gruha Jyothi 200 units/mo subsidy for eligible homes; PM Surya Ghar export credit Rs 1.96-2.58/kWh."
+    },
+    {
+      "stateCode": "KL",
+      "stateName": "Kerala",
+      "discom": "KSEB (Kerala State Electricity Board)",
+      "regulator": "KSERC",
+      "sercUrl": "https://www.erckerala.org",
+      "effectiveFy": "2025-26",
+      "billingCycle": "bimonthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 3.35 },
+        { "upToUnits": 100, "rateInr": 4.25 },
+        { "upToUnits": 150, "rateInr": 5.35 },
+        { "upToUnits": 200, "rateInr": 7.20 },
+        { "upToUnits": 250, "rateInr": 8.50 },
+        { "upToUnits": null, "rateInr": 9.20 }
+      ],
+      "fixedChargePerKwMonthInr": 130,
+      "dutyPercent": 10,
+      "commercialRateInr": 7.50,
+      "exportCreditInr": 2.79,
+      "note": "Bi-monthly billing expressed as monthly slab equivalents; >250 units/mo billed non-telescopically (Rs 6.75-9.20/kWh); 10% ED."
+    },
+    {
+      "stateCode": "TN",
+      "stateName": "Tamil Nadu",
+      "discom": "TNPDCL (formerly TANGEDCO)",
+      "regulator": "TNERC",
+      "sercUrl": "https://www.tnerc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "bimonthly",
+      "domesticSlabs": [
+        { "upToUnits": 200, "rateInr": 4.95 },
+        { "upToUnits": 250, "rateInr": 6.65 },
+        { "upToUnits": 300, "rateInr": 8.40 },
+        { "upToUnits": 400, "rateInr": 9.45 },
+        { "upToUnits": 500, "rateInr": 10.50 },
+        { "upToUnits": null, "rateInr": 11.55 }
+      ],
+      "fixedChargePerKwMonthInr": 0,
+      "dutyPercent": 0,
+      "commercialRateInr": 10.45,
+      "exportCreditInr": 3.61,
+      "note": "Bi-monthly slabs halved to monthly equivalents; first 100 units/bi-monthly free and <=500 units subsidized for eligible LT-IA homes."
+    },
+    {
+      "stateCode": "PY",
+      "stateName": "Puducherry",
+      "discom": "Electricity Department of Puducherry (PED)",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://jercuts.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 2.90 },
+        { "upToUnits": 200, "rateInr": 4.20 },
+        { "upToUnits": 300, "rateInr": 6.20 },
+        { "upToUnits": 400, "rateInr": 7.70 },
+        { "upToUnits": null, "rateInr": 7.90 }
+      ],
+      "fixedChargePerKwMonthInr": 25,
+      "dutyPercent": 10,
+      "commercialRateInr": 7.30,
+      "exportCreditInr": 3.50,
+      "note": "Includes 10% JERC regulatory surcharge on energy and fixed charges; unadjusted annual surplus settled at JERC-approved APPC."
+    },
+    {
+      "stateCode": "AP",
+      "stateName": "Andhra Pradesh",
+      "discom": "APSPDCL / APEPDCL / APCPDCL",
+      "regulator": "APERC",
+      "sercUrl": "https://aperc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 30, "rateInr": 1.90 },
+        { "upToUnits": 75, "rateInr": 3.00 },
+        { "upToUnits": 125, "rateInr": 4.50 },
+        { "upToUnits": 225, "rateInr": 6.00 },
+        { "upToUnits": 400, "rateInr": 8.75 },
+        { "upToUnits": null, "rateInr": 9.75 }
+      ],
+      "fixedChargePerKwMonthInr": 10,
+      "dutyPercent": 5,
+      "commercialRateInr": 9.05,
+      "exportCreditInr": 3.75,
+      "note": "FY 2025-26 APERC retail tariff order maintained status quo; surplus settlement ~Rs 3.50-4.00/kWh."
+    },
+    {
+      "stateCode": "TS",
+      "stateName": "Telangana",
+      "discom": "TGSPDCL / TGNPDCL",
+      "regulator": "TGERC",
+      "sercUrl": "https://tgerc.telangana.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 3.40 },
+        { "upToUnits": 200, "rateInr": 5.10 },
+        { "upToUnits": 300, "rateInr": 7.70 },
+        { "upToUnits": 400, "rateInr": 9.00 },
+        { "upToUnits": 800, "rateInr": 9.50 },
+        { "upToUnits": null, "rateInr": 10.00 }
+      ],
+      "fixedChargePerKwMonthInr": 10,
+      "dutyPercent": 1,
+      "commercialRateInr": 9.90,
+      "exportCreditInr": 2.57,
+      "note": "TGERC Reg No. 1 of 2025 export credit Rs 2.57/kWh; Gruha Jyothi 200 units/mo subsidy for eligible homes; ~Rs 0.06/kWh flat ED."
+    },
+    {
+      "stateCode": "LD",
+      "stateName": "Lakshadweep",
+      "discom": "Lakshadweep Electricity Department (LED)",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://jercuts.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 3.55 },
+        { "upToUnits": 200, "rateInr": 5.30 },
+        { "upToUnits": 300, "rateInr": 7.70 },
+        { "upToUnits": 400, "rateInr": 10.05 },
+        { "upToUnits": null, "rateInr": 13.05 }
+      ],
+      "fixedChargePerKwMonthInr": 25,
+      "dutyPercent": 5,
+      "commercialRateInr": 13.60,
+      "exportCreditInr": 5.00,
+      "note": "Island microgrid tariffs; unadjusted banked solar settled at lower of APPC or JERC feed-in tariff (~Rs 5.00/kWh)."
+    },
+    {
+      "stateCode": "AN",
+      "stateName": "Andaman and Nicobar Islands",
+      "discom": "Electricity Department, A&N Administration",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://jercuts.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 4.20 },
+        { "upToUnits": 200, "rateInr": 7.50 },
+        { "upToUnits": 300, "rateInr": 10.90 },
+        { "upToUnits": 400, "rateInr": 11.90 },
+        { "upToUnits": null, "rateInr": 12.90 }
+      ],
+      "fixedChargePerKwMonthInr": 30,
+      "dutyPercent": 5,
+      "commercialRateInr": 16.00,
+      "exportCreditInr": 5.50,
+      "note": "LTDS-II slabs; island diesel-mix APPC true-up benchmark ~Rs 25.63/kWh; smart-meter solar hours ToD 80% rate."
+    },
+    {
+      "stateCode": "WB",
+      "stateName": "West Bengal",
+      "discom": "WBSEDCL",
+      "regulator": "WBERC",
+      "sercUrl": "https://www.wberc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 102, "rateInr": 5.04 },
+        { "upToUnits": 180, "rateInr": 6.33 },
+        { "upToUnits": 300, "rateInr": 7.12 },
+        { "upToUnits": 600, "rateInr": 7.52 },
+        { "upToUnits": 900, "rateInr": 7.69 },
+        { "upToUnits": null, "rateInr": 9.22 }
+      ],
+      "fixedChargePerKwMonthInr": 30,
+      "dutyPercent": 5,
+      "commercialRateInr": 8.25,
+      "exportCreditInr": 4.37,
+      "note": "Hasir Alo state subsidy lowers effective <=300 units/mo rate; WBERC FY 2025-26 LT FiT Rs 4.37/kWh."
+    },
+    {
+      "stateCode": "OD",
+      "stateName": "Odisha",
+      "discom": "TPCODL / TPNODL / TPSODL / TPWODL",
+      "regulator": "OERC",
+      "sercUrl": "https://www.orierc.org",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 2.90 },
+        { "upToUnits": 200, "rateInr": 4.70 },
+        { "upToUnits": 400, "rateInr": 5.70 },
+        { "upToUnits": null, "rateInr": 6.10 }
+      ],
+      "fixedChargePerKwMonthInr": 20,
+      "dutyPercent": 4,
+      "commercialRateInr": 7.00,
+      "exportCreditInr": 3.35,
+      "note": "4% digital/prepaid rebate available; GRIDCO/OERC FY 2025-26 pooled APPC ~Rs 3.12-3.58/kWh."
+    },
+    {
+      "stateCode": "SK",
+      "stateName": "Sikkim",
+      "discom": "Power Department, Govt. of Sikkim",
+      "regulator": "SSERC",
+      "sercUrl": "https://www.sserc.org",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 2.40 },
+        { "upToUnits": 150, "rateInr": 3.40 },
+        { "upToUnits": 300, "rateInr": 4.50 },
+        { "upToUnits": null, "rateInr": 5.40 }
+      ],
+      "fixedChargePerKwMonthInr": 50,
+      "dutyPercent": 5,
+      "commercialRateInr": 6.20,
+      "exportCreditInr": 3.50,
+      "note": "1:1 kWh banking under SSERC Grid Interactive Solar PV Regulations; surplus settled at SSERC-approved APPC."
+    },
+    {
+      "stateCode": "AS",
+      "stateName": "Assam",
+      "discom": "APDCL",
+      "regulator": "AERC",
+      "sercUrl": "https://aerc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 120, "rateInr": 5.99 },
+        { "upToUnits": 240, "rateInr": 7.29 },
+        { "upToUnits": null, "rateInr": 8.19 }
+      ],
+      "fixedChargePerKwMonthInr": 70,
+      "dutyPercent": 5,
+      "commercialRateInr": 8.94,
+      "exportCreditInr": 3.56,
+      "note": "LT-II Domestic-A base rates before state subsidy (effective Rs 4.25-7.40/kWh); >10 kW net-billing APPC baseline Rs 3.56/kWh."
+    },
+    {
+      "stateCode": "AR",
+      "stateName": "Arunachal Pradesh",
+      "discom": "Department of Power, Govt. of Arunachal Pradesh",
+      "regulator": "APSERC",
+      "sercUrl": "https://apserc.nic.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": null, "rateInr": 4.40 }
+      ],
+      "fixedChargePerKwMonthInr": 0,
+      "dutyPercent": 0,
+      "commercialRateInr": 5.65,
+      "exportCreditInr": 4.00,
+      "note": "Single-part flat LT general domestic energy tariff Rs 4.40/kWh; APSERC APPC benchmark ~Rs 5.39/kWh."
+    },
+    {
+      "stateCode": "ML",
+      "stateName": "Meghalaya",
+      "discom": "MePDCL",
+      "regulator": "MSERC",
+      "sercUrl": "https://mserc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 5.00 },
+        { "upToUnits": 200, "rateInr": 5.04 },
+        { "upToUnits": null, "rateInr": 5.10 }
+      ],
+      "fixedChargePerKwMonthInr": 90,
+      "dutyPercent": 1,
+      "commercialRateInr": 7.45,
+      "exportCreditInr": 3.80,
+      "note": "1:1 banking within Apr-Mar annual settlement; flat Rs 0.05/kWh duty (~1%)."
+    },
+    {
+      "stateCode": "MN",
+      "stateName": "Manipur",
+      "discom": "MSPDCL",
+      "regulator": "MnERC",
+      "sercUrl": "https://mn.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 3.50 },
+        { "upToUnits": 200, "rateInr": 4.50 },
+        { "upToUnits": null, "rateInr": 5.50 }
+      ],
+      "fixedChargePerKwMonthInr": 50,
+      "dutyPercent": 5,
+      "commercialRateInr": 7.50,
+      "exportCreditInr": 3.60,
+      "note": "1:1 banking; unadjusted year-end surplus settled at MnERC-approved APPC."
+    },
+    {
+      "stateCode": "MZ",
+      "stateName": "Mizoram",
+      "discom": "Power & Electricity Department, Govt. of Mizoram",
+      "regulator": "JERC Manipur & Mizoram / MZERC",
+      "sercUrl": "https://mizoram.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 4.90 },
+        { "upToUnits": 200, "rateInr": 7.10 },
+        { "upToUnits": null, "rateInr": 8.20 }
+      ],
+      "fixedChargePerKwMonthInr": 50,
+      "dutyPercent": 5,
+      "commercialRateInr": 8.45,
+      "exportCreditInr": 4.73,
+      "note": "FY 2025-26 notified APPC Rs 4.73/kWh for surplus rooftop solar purchase."
+    },
+    {
+      "stateCode": "NL",
+      "stateName": "Nagaland",
+      "discom": "Department of Power, Govt. of Nagaland",
+      "regulator": "NERC",
+      "sercUrl": "https://nerc.org.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 30, "rateInr": 4.65 },
+        { "upToUnits": 100, "rateInr": 5.55 },
+        { "upToUnits": 250, "rateInr": 6.65 },
+        { "upToUnits": null, "rateInr": 7.55 }
+      ],
+      "fixedChargePerKwMonthInr": 10,
+      "dutyPercent": 5,
+      "commercialRateInr": 9.45,
+      "exportCreditInr": 3.80,
+      "note": "1:1 kWh banking up to 80% sanctioned load; surplus settled at ~85% of NERC APPC."
+    },
+    {
+      "stateCode": "TR",
+      "stateName": "Tripura",
+      "discom": "TSECL",
+      "regulator": "TERC",
+      "sercUrl": "https://terc.tripura.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 4.65 },
+        { "upToUnits": 150, "rateInr": 5.80 },
+        { "upToUnits": 300, "rateInr": 6.80 },
+        { "upToUnits": null, "rateInr": 7.40 }
+      ],
+      "fixedChargePerKwMonthInr": 16,
+      "dutyPercent": 5,
+      "commercialRateInr": 7.20,
+      "exportCreditInr": 3.80,
+      "note": "FY 2025-26 order effective Nov 1, 2025; single-phase fixed charge Rs 16/kW/mo; TERC ACoS Rs 7.61/kWh."
+    },
+    {
+      "stateCode": "RJ",
+      "stateName": "Rajasthan",
+      "discom": "JVVNL / AVVNL / JdVVNL",
+      "regulator": "RERC",
+      "sercUrl": "https://rerc.rajasthan.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 4.75 },
+        { "upToUnits": 150, "rateInr": 6.00 },
+        { "upToUnits": 500, "rateInr": 7.00 },
+        { "upToUnits": null, "rateInr": 7.50 }
+      ],
+      "fixedChargePerKwMonthInr": 100,
+      "dutyPercent": 15,
+      "commercialRateInr": 8.50,
+      "exportCreditInr": 3.26,
+      "note": "Includes flat Rs 0.40/kWh duty + Rs 1.00/kWh regulatory surcharge (~15% effective); RERC net-metering surplus ~Rs 3.26/kWh."
+    },
+    {
+      "stateCode": "GJ",
+      "stateName": "Gujarat",
+      "discom": "UGVCL / DGVCL / MGVCL / PGVCL",
+      "regulator": "GERC",
+      "sercUrl": "https://gercin.org/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 2.65 },
+        { "upToUnits": 100, "rateInr": 3.10 },
+        { "upToUnits": 250, "rateInr": 3.75 },
+        { "upToUnits": null, "rateInr": 4.90 }
+      ],
+      "fixedChargePerKwMonthInr": 15,
+      "dutyPercent": 15,
+      "commercialRateInr": 4.65,
+      "exportCreditInr": 2.25,
+      "note": "RGP post-paid base slabs before FPPPA (~Rs 2.50-2.85/kWh); 15% urban duty; residential surplus export credit Rs 2.25/kWh."
+    },
+    {
+      "stateCode": "DN",
+      "stateName": "Dadra and Nagar Haveli and Daman and Diu",
+      "discom": "DNHDDPDCL",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://www.jercuts.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 1.85 },
+        { "upToUnits": 200, "rateInr": 2.50 },
+        { "upToUnits": 300, "rateInr": 3.15 },
+        { "upToUnits": 400, "rateInr": 3.25 },
+        { "upToUnits": null, "rateInr": 3.80 }
+      ],
+      "fixedChargePerKwMonthInr": 10,
+      "dutyPercent": 5,
+      "commercialRateInr": 4.35,
+      "exportCreditInr": 3.50,
+      "note": "JERC Petition No. 145/2025 MYT order; 5% regulatory surcharge; surplus settled at lower of JERC APPC or FiT."
+    },
+    {
+      "stateCode": "MH",
+      "stateName": "Maharashtra",
+      "discom": "MSEDCL (Mahavitaran)",
+      "regulator": "MERC",
+      "sercUrl": "https://merc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 5.74 },
+        { "upToUnits": 300, "rateInr": 12.57 },
+        { "upToUnits": 500, "rateInr": 16.85 },
+        { "upToUnits": null, "rateInr": 19.15 }
+      ],
+      "fixedChargePerKwMonthInr": 130,
+      "dutyPercent": 16,
+      "commercialRateInr": 8.15,
+      "exportCreditInr": 2.82,
+      "note": "LT-I(B) energy + Rs 1.47/kWh wheeling; 16% domestic duty; >10 kW systems attract Grid Support Charge."
+    },
+    {
+      "stateCode": "GA",
+      "stateName": "Goa",
+      "discom": "Electricity Department, Govt. of Goa (ED-Goa)",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://www.jercuts.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 1.95 },
+        { "upToUnits": 200, "rateInr": 2.90 },
+        { "upToUnits": 300, "rateInr": 3.90 },
+        { "upToUnits": 400, "rateInr": 5.15 },
+        { "upToUnits": null, "rateInr": 6.20 }
+      ],
+      "fixedChargePerKwMonthInr": 25,
+      "dutyPercent": 5,
+      "commercialRateInr": 6.45,
+      "exportCreditInr": 3.35,
+      "note": "LTDS slabs; year-end surplus settled at JERC-approved APPC ~Rs 3.20-3.50/kWh."
+    },
+    {
+      "stateCode": "MP",
+      "stateName": "Madhya Pradesh",
+      "discom": "MPMKVVCL / MPPKVVCL / MPPoKVVCL",
+      "regulator": "MPERC",
+      "sercUrl": "https://mperc.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 4.45 },
+        { "upToUnits": 150, "rateInr": 5.41 },
+        { "upToUnits": 300, "rateInr": 6.44 },
+        { "upToUnits": 500, "rateInr": 7.14 },
+        { "upToUnits": null, "rateInr": 7.90 }
+      ],
+      "fixedChargePerKwMonthInr": 80,
+      "dutyPercent": 12,
+      "commercialRateInr": 7.50,
+      "exportCreditInr": 2.70,
+      "note": "LV-1.2 slabs; 9-12% domestic duty; Sept year-end surplus settled at lowest competitive solar bid (~Rs 2.40-3.00/kWh)."
+    },
+    {
+      "stateCode": "CG",
+      "stateName": "Chhattisgarh",
+      "discom": "CSPDCL",
+      "regulator": "CSERC",
+      "sercUrl": "https://www.cserc.gov.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 50, "rateInr": 4.10 },
+        { "upToUnits": 100, "rateInr": 5.25 },
+        { "upToUnits": 200, "rateInr": 6.35 },
+        { "upToUnits": 400, "rateInr": 7.25 },
+        { "upToUnits": null, "rateInr": 8.30 }
+      ],
+      "fixedChargePerKwMonthInr": 20,
+      "dutyPercent": 8,
+      "commercialRateInr": 6.80,
+      "exportCreditInr": 3.65,
+      "note": "LV-1 domestic slabs; 8% duty; CSERC-approved APPC ~Rs 3.50-3.77/kWh."
+    },
+    {
+      "stateCode": "BR",
+      "stateName": "Bihar",
+      "discom": "NBPDCL & SBPDCL",
+      "regulator": "BERC",
+      "sercUrl": "https://www.berc.co.in",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": null, "rateInr": 7.42 }
+      ],
+      "fixedChargePerKwMonthInr": 80,
+      "dutyPercent": 6,
+      "commercialRateInr": 7.73,
+      "exportCreditInr": 3.46,
+      "note": "DS-II Urban base tariff Rs 7.42/kWh before state subsidy; BERC solar benchmark ~Rs 3.46/kWh."
+    },
+    {
+      "stateCode": "JH",
+      "stateName": "Jharkhand",
+      "discom": "JBVNL",
+      "regulator": "JSERC",
+      "sercUrl": "https://www.jserc.org",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 4.65 },
+        { "upToUnits": 300, "rateInr": 6.85 },
+        { "upToUnits": null, "rateInr": 7.40 }
+      ],
+      "fixedChargePerKwMonthInr": 50,
+      "dutyPercent": 6,
+      "commercialRateInr": 7.00,
+      "exportCreditInr": 3.80,
+      "note": "DS-U Urban telescopic range; JSERC net-metering surplus rate Rs 3.80/kWh."
+    },
+    {
+      "stateCode": "JK",
+      "stateName": "Jammu and Kashmir",
+      "discom": "JPDCL / KPDCL",
+      "regulator": "JERC (J&K and Ladakh)",
+      "sercUrl": "https://jercjk.nic.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 200, "rateInr": 2.30 },
+        { "upToUnits": 400, "rateInr": 4.00 },
+        { "upToUnits": null, "rateInr": 4.35 }
+      ],
+      "fixedChargePerKwMonthInr": 8,
+      "dutyPercent": 0,
+      "commercialRateInr": 5.70,
+      "exportCreditInr": 4.50,
+      "note": "15% duty withdrawn Dec 2023; UT subsidy reduces domestic rates to Rs 2.30-4.35/kWh; JERC APPC ~Rs 4.45-4.59/kWh."
+    },
+    {
+      "stateCode": "LA",
+      "stateName": "Ladakh",
+      "discom": "LPDD",
+      "regulator": "JERC (J&K and Ladakh)",
+      "sercUrl": "https://jercjk.nic.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 200, "rateInr": 2.35 },
+        { "upToUnits": 400, "rateInr": 4.10 },
+        { "upToUnits": null, "rateInr": 4.50 }
+      ],
+      "fixedChargePerKwMonthInr": 13,
+      "dutyPercent": 10,
+      "commercialRateInr": 5.60,
+      "exportCreditInr": 4.50,
+      "note": "UT grant-subsidized domestic tariffs; eligible for special-category enhanced PM Surya Ghar CFA."
+    },
+    {
+      "stateCode": "HP",
+      "stateName": "Himachal Pradesh",
+      "discom": "HPSEBL",
+      "regulator": "HPERC",
+      "sercUrl": "https://hperc.org/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 125, "rateInr": 5.44 },
+        { "upToUnits": 300, "rateInr": 5.89 },
+        { "upToUnits": null, "rateInr": 6.25 }
+      ],
+      "fixedChargePerKwMonthInr": 40,
+      "dutyPercent": 5,
+      "commercialRateInr": 6.45,
+      "exportCreditInr": 3.777,
+      "note": "Base tariffs before 125-unit GoHP subsidy for eligible non-taxpayer households; HPERC export rate Rs 3.777/kWh."
+    },
+    {
+      "stateCode": "PB",
+      "stateName": "Punjab",
+      "discom": "PSPCL",
+      "regulator": "PSERC",
+      "sercUrl": "https://www.pserc.gov.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "bimonthly",
+      "domesticSlabs": [
+        { "upToUnits": 300, "rateInr": 5.72 },
+        { "upToUnits": null, "rateInr": 7.75 }
+      ],
+      "fixedChargePerKwMonthInr": 75,
+      "dutyPercent": 20,
+      "commercialRateInr": 7.75,
+      "exportCreditInr": 2.85,
+      "note": "Eff. Apr 1, 2025 (>2-7 kW tier); ~20% cumulative urban levies; 300 free units/mo scheme; export settled at 75% FiT."
+    },
+    {
+      "stateCode": "CH",
+      "stateName": "Chandigarh",
+      "discom": "CPDL",
+      "regulator": "JERC (Goa & UTs)",
+      "sercUrl": "https://jercuts.gov.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 2.80 },
+        { "upToUnits": 200, "rateInr": 3.75 },
+        { "upToUnits": 300, "rateInr": 4.80 },
+        { "upToUnits": 400, "rateInr": 5.00 },
+        { "upToUnits": null, "rateInr": 5.40 }
+      ],
+      "fixedChargePerKwMonthInr": 30,
+      "dutyPercent": 5,
+      "commercialRateInr": 5.75,
+      "exportCreditInr": 3.61,
+      "note": "JERC Petition No. 150/2025; 5% duty; FY 2025-26 APPC export payout Rs 3.61/kWh."
+    },
+    {
+      "stateCode": "UK",
+      "stateName": "Uttarakhand",
+      "discom": "UPCL",
+      "regulator": "UERC",
+      "sercUrl": "https://uerc.gov.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 100, "rateInr": 3.65 },
+        { "upToUnits": 200, "rateInr": 5.25 },
+        { "upToUnits": 400, "rateInr": 7.15 },
+        { "upToUnits": null, "rateInr": 7.80 }
+      ],
+      "fixedChargePerKwMonthInr": 85,
+      "dutyPercent": 3,
+      "commercialRateInr": 7.75,
+      "exportCreditInr": 2.00,
+      "note": "RTS-1 eff. Apr 1, 2025; UERC generic GRPV export rate Rs 2.00/kWh (state periphery APPC Rs 5.39/kWh)."
+    },
+    {
+      "stateCode": "HR",
+      "stateName": "Haryana",
+      "discom": "UHBVN / DHBVN",
+      "regulator": "HERC",
+      "sercUrl": "https://herc.gov.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 150, "rateInr": 2.95 },
+        { "upToUnits": 300, "rateInr": 5.25 },
+        { "upToUnits": 500, "rateInr": 6.45 },
+        { "upToUnits": null, "rateInr": 7.10 }
+      ],
+      "fixedChargePerKwMonthInr": 50,
+      "dutyPercent": 4,
+      "commercialRateInr": 7.15,
+      "exportCreditInr": 2.95,
+      "note": "HERC eff. Apr 1, 2025 (Cat II); Oct-Sep annual cycle; surplus settled at 90% of FiT (~Rs 2.80-3.10/kWh)."
+    },
+    {
+      "stateCode": "DL",
+      "stateName": "Delhi",
+      "discom": "BRPL / BYPL / TPDDL",
+      "regulator": "DERC",
+      "sercUrl": "https://www.derc.gov.in/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 200, "rateInr": 3.00 },
+        { "upToUnits": 400, "rateInr": 4.50 },
+        { "upToUnits": 800, "rateInr": 6.50 },
+        { "upToUnits": 1200, "rateInr": 7.00 },
+        { "upToUnits": null, "rateInr": 8.00 }
+      ],
+      "fixedChargePerKwMonthInr": 100,
+      "dutyPercent": 13,
+      "commercialRateInr": 8.50,
+      "exportCreditInr": 3.50,
+      "note": "5% ED + 8% regulatory surcharge (excl. seasonal PPAC); Delhi Solar Policy 2024 GBI Rs 2-3/kWh additional for 5 yrs."
+    },
+    {
+      "stateCode": "UP",
+      "stateName": "Uttar Pradesh",
+      "discom": "UPPCL (PVVNL / MVVNL / DVVNL / PuVVNL / KESCO)",
+      "regulator": "UPERC",
+      "sercUrl": "https://www.uperc.org/",
+      "effectiveFy": "2025-26",
+      "billingCycle": "monthly",
+      "domesticSlabs": [
+        { "upToUnits": 150, "rateInr": 5.50 },
+        { "upToUnits": 300, "rateInr": 6.00 },
+        { "upToUnits": null, "rateInr": 6.50 }
+      ],
+      "fixedChargePerKwMonthInr": 110,
+      "dutyPercent": 5,
+      "commercialRateInr": 8.40,
+      "exportCreditInr": 2.00,
+      "note": "LMV-1 Urban Metered; UPNEDA offers up to Rs 30,000 state top-up over PM Surya Ghar CFA; surplus Rs 2.00/kWh."
+    }
+  ]
+}

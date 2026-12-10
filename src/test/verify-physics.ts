@@ -1,8 +1,18 @@
+import fs from 'fs';
+import path from 'path';
 import { calculateSolarAngles, calculatePlaneOfArrayIrradiance, calculateCellTemperature, calculatePowerOutput } from '../lib/solar-engine';
 import { dispatchHourlyEnergy } from '../lib/battery-engine';
 import { computeSimulationMetrics } from '../lib/financial-engine';
 import { generateSyntheticYearlyWeather } from '../lib/weather-api';
 import { runSolarSimulation } from '../lib/simulator';
+import {
+  getBundledIndiaTariffDatabase,
+  getCurrentIndianFiscalYear,
+  isTariffDatasetStale,
+  calculateMonthlyDomesticSlabBill,
+  calculatePmSuryaGharSubsidyInr,
+  matchIndianStateTariff,
+} from '../lib/india-tariffs';
 import { PVSystemConfig, HourlyWeatherRecord } from '../types/solar';
 
 console.log('--- STARTING RIGOROUS SOLAR PHYSICS ENGINE VERIFICATION ---');
@@ -185,10 +195,112 @@ assert(
   `TEST 10 FAILED: Expected payback > 25, got ${expensiveMetrics.financials.paybackPeriodYears}`
 );
 
+// Test 11: All 36 States/UTs Tariff Schema + Public/Src JSON Parity
+const srcTariffRaw = fs.readFileSync(path.resolve(process.cwd(), 'src/data/india-tariffs.json'), 'utf8');
+const publicTariffRaw = fs.readFileSync(path.resolve(process.cwd(), 'public/india-tariffs.json'), 'utf8');
+const tariffDb = getBundledIndiaTariffDatabase();
+const uniqueCodes = new Set(tariffDb.states.map((s) => s.stateCode));
+const uniqueNames = new Set(tariffDb.states.map((s) => s.stateName));
+const allStatesValid = tariffDb.states.every((s) =>
+  Boolean(s.stateCode && s.stateName && s.discom && s.regulator && s.sercUrl.startsWith('http')) &&
+  s.effectiveFy === '2025-26' &&
+  (s.billingCycle === 'monthly' || s.billingCycle === 'bimonthly') &&
+  Array.isArray(s.domesticSlabs) &&
+  s.domesticSlabs.length > 0 &&
+  s.domesticSlabs[s.domesticSlabs.length - 1].upToUnits === null &&
+  s.domesticSlabs.every((sl) => sl.rateInr > 0) &&
+  s.fixedChargePerKwMonthInr >= 0 &&
+  s.dutyPercent >= 0 &&
+  s.commercialRateInr > 0 &&
+  s.exportCreditInr > 0
+);
+console.log(`[TEST 11 - 36-State Dataset] Count: ${tariffDb.states.length}, Parity: ${srcTariffRaw === publicTariffRaw}, CO2: ${tariffDb.metadata.co2FactorKgPerKwh}`);
+assert(
+  srcTariffRaw === publicTariffRaw &&
+  tariffDb.states.length === 36 &&
+  uniqueCodes.size === 36 &&
+  uniqueNames.size === 36 &&
+  tariffDb.metadata.financialYear === '2025-26' &&
+  tariffDb.metadata.co2FactorKgPerKwh === 0.675 &&
+  allStatesValid,
+  'TEST 11 PASSED: All 36 Indian states/UTs tariff schema and JSON parity verified',
+  'TEST 11 FAILED: Tariff JSON parity or 36-state schema validation failed'
+);
+
+// Test 12: Slab Billing Math, Alias Matching & Fiscal Year Rollover Check
+const mhTariff = matchIndianStateTariff('Maharashtra', tariffDb)!;
+const dlAliasTariff = matchIndianStateTariff('NCT of Delhi', tariffDb)!;
+// Maharashtra 250 units, 0 kW fixed: (100 * 5.74 + 150 * 12.57) * 1.16 = (574 + 1885.5) * 1.16 = 2853.02
+const mhBill250 = calculateMonthlyDomesticSlabBill(250, mhTariff, 0);
+const fyFeb = getCurrentIndianFiscalYear(new Date('2026-02-15T00:00:00Z'));
+const fyApr = getCurrentIndianFiscalYear(new Date('2026-04-01T00:00:00Z'));
+console.log(`[TEST 12 - Slab Math] MH 250u: ₹${mhBill250}, DL Alias: ${dlAliasTariff?.stateCode}, FY Feb/Apr: ${fyFeb}/${fyApr}`);
+assert(
+  Math.abs(mhBill250 - 2853.02) < 0.05 &&
+  dlAliasTariff?.stateCode === 'DL' &&
+  matchIndianStateTariff('California', tariffDb) === undefined &&
+  fyFeb === '2025-26' &&
+  fyApr === '2026-27' &&
+  !isTariffDatasetStale(tariffDb, new Date('2026-02-15T00:00:00Z')) &&
+  isTariffDatasetStale(tariffDb, new Date('2026-04-01T00:00:00Z')),
+  'TEST 12 PASSED: Progressive slab math, state alias matching, and FY rollover logic verified',
+  'TEST 12 FAILED: Slab math or FY rollover check failed'
+);
+
+// Test 13: PM Surya Ghar Subsidy (30k / 60k / 78k cap) & Net Capex Financial Deduction
+const sub1 = calculatePmSuryaGharSubsidyInr(1, true);
+const sub2 = calculatePmSuryaGharSubsidyInr(2, true);
+const sub5 = calculatePmSuryaGharSubsidyInr(5, true);
+const subComm = calculatePmSuryaGharSubsidyInr(5, false);
+const subsidyMetrics = computeSimulationMetrics(mockHourlyResults, {
+  ...testConfig,
+  applyPmSuryaGharSubsidy: true,
+});
+console.log(`[TEST 13 - PM Surya Ghar] 1kW: ₹${sub1}, 2kW: ₹${sub2}, 5kW: ₹${sub5}, Net Capex: ₹${subsidyMetrics.financials.netCapexAfterSubsidyInr}`);
+assert(
+  sub1 === 30000 &&
+  sub2 === 60000 &&
+  sub5 === 78000 &&
+  subComm === 0 &&
+  subsidyMetrics.financials.pmSuryaGharSubsidyInr === 78000 &&
+  subsidyMetrics.financials.netCapexAfterSubsidyInr === testConfig.systemCostInr - 78000 &&
+  subsidyMetrics.financials.yearlyCashFlow[0] === -(testConfig.systemCostInr - 78000) &&
+  subsidyMetrics.financials.paybackPeriodYears < metrics.financials.paybackPeriodYears,
+  'TEST 13 PASSED: PM Surya Ghar 30k/60k/78k subsidy & Year 0/payback deduction verified',
+  'TEST 13 FAILED: PM Surya Ghar subsidy math or capex deduction failed'
+);
+
+// Test 14: CEA 0.675 kg CO2/kWh Factor, India-Slab Monthly Accounting & Non-India Flat Fallback
+const mhSlabMetrics = computeSimulationMetrics(mockHourlyResults, {
+  ...testConfig,
+  tariffMode: 'india-slab',
+  stateCode: 'MH',
+});
+const nonIndiaFallbackMetrics = computeSimulationMetrics(mockHourlyResults, {
+  ...testConfig,
+  tariffMode: 'india-slab',
+  stateCode: 'California',
+});
+const flatMetrics = computeSimulationMetrics(mockHourlyResults, {
+  ...testConfig,
+  tariffMode: 'flat',
+});
+const expectedCo2 = Math.round((metrics.financials.annualGenerationKwh * 0.675) / 100) / 10;
+console.log(`[TEST 14 - CO2 & Fallback] CO2: ${metrics.financials.co2FactorKgPerKwh}, MH Slab Savings: ₹${mhSlabMetrics.financials.annualTotalSavingsInr}, Non-India Fallback Savings: ₹${nonIndiaFallbackMetrics.financials.annualTotalSavingsInr}`);
+assert(
+  metrics.financials.co2FactorKgPerKwh === 0.675 &&
+  metrics.financials.carbonOffsetTonnesPerYear === expectedCo2 &&
+  mhSlabMetrics.financials.annualBillWithoutSolarInr > mhSlabMetrics.financials.annualBillWithSolarInr &&
+  mhSlabMetrics.monthly.every((m) => typeof m.billSavingsInr === 'number') &&
+  nonIndiaFallbackMetrics.financials.annualTotalSavingsInr === flatMetrics.financials.annualTotalSavingsInr,
+  'TEST 14 PASSED: CEA 0.675 CO2 factor, India slab net metering, and non-India flat fallback verified',
+  'TEST 14 FAILED: CO2 factor, India slab accounting, or non-India flat fallback failed'
+);
+
 if (testsFailed > 0) {
   console.error(`\n❌ VERIFICATION FAILED: ${testsFailed} test(s) failed.`);
   process.exit(1);
 } else {
-  console.log('\n--- ALL 10 PHYSICS & FINANCIAL ENGINE TESTS PASSED (0 ERRORS) ---');
+  console.log('\n--- ALL 14 PHYSICS & FINANCIAL ENGINE TESTS PASSED (0 ERRORS) ---');
   process.exit(0);
 }

@@ -35,6 +35,10 @@ export interface PVSystemConfig {
   feedInTariffInr: number;        // Discom solar export credit (e.g. ₹3.00 / kWh)
   systemCostInr: number;          // Total turnkey capex in ₹ (e.g. ₹1,80,000 for 3kW)
   annualDegradationPercent: number; // Typically 0.5%/year
+  tariffMode?: 'india-slab' | 'flat';
+  stateCode?: string;
+  applyPmSuryaGharSubsidy?: boolean;
+  offGridDieselRateInr?: number;
 }
 
 export interface HourlyWeatherRecord {
@@ -78,6 +82,7 @@ export interface MonthlySummary {
   gridExportKwh: number;
   selfConsumptionKwh: number;
   averagePoaW: number;
+  billSavingsInr?: number;
 }
 
 export interface FinancialMetrics {
@@ -95,6 +100,11 @@ export interface FinancialMetrics {
   equivalentTreesPlanted: number;
   yearlyCashFlow: number[];       // 25-year cumulative cash flow in ₹
   lpspPercent?: number;           // Loss of power supply probability (off-grid)
+  pmSuryaGharSubsidyInr: number;
+  netCapexAfterSubsidyInr: number;
+  annualBillWithoutSolarInr: number;
+  annualBillWithSolarInr: number;
+  co2FactorKgPerKwh: number;
 }
 
 export interface CompleteSimulationResults {
