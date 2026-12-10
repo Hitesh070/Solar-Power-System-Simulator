@@ -628,9 +628,19 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   value={config.gridElectricityRateInr}
                   onChange={(e) => {
                     const val = parseFloat(e.target.value);
-                    onUpdateConfig({
-                      gridElectricityRateInr: Number.isNaN(val) ? 7.5 : val,
-                    });
+                    const nextRate = Number.isNaN(val) ? 7.5 : val;
+                    const patch: Partial<PVSystemConfig> = {
+                      gridElectricityRateInr: nextRate,
+                    };
+                    if (
+                      activeStateTariff &&
+                      !config.isOffGrid &&
+                      config.loadProfileType !== 'commercial'
+                    ) {
+                      patch.tariffMode = 'flat';
+                      patch.stateCode = undefined;
+                    }
+                    onUpdateConfig(patch);
                   }}
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-slate-900 font-mono focus:bg-white"
                 />

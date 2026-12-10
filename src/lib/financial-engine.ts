@@ -24,7 +24,8 @@ function evaluateSlabMonth(
   tariff: StateTariff,
   sanctionedLoadKw: number,
   degradationFactor: number,
-  tariffFactor: number
+  tariffFactor: number,
+  exportCreditRateInr: number
 ) {
   const preSolarBill =
     calculateMonthlyDomesticSlabBill(m.loadKwh, tariff, sanctionedLoadKw) * tariffFactor;
@@ -34,7 +35,7 @@ function evaluateSlabMonth(
   const netSurplus = Math.max(0, monthExport - monthImport);
   const postSolarGridBill =
     calculateMonthlyDomesticSlabBill(netImport, tariff, sanctionedLoadKw) * tariffFactor;
-  const exportCredit = netSurplus * tariff.exportCreditInr;
+  const exportCredit = netSurplus * exportCreditRateInr;
   return { preSolarBill, postSolarGridBill, exportCredit };
 }
 
@@ -198,7 +199,8 @@ export function computeSimulationMetrics(
         matchedStateTariff,
         sanctionedLoadKw,
         1,
-        1
+        1,
+        config.feedInTariffInr
       );
       const monthGridSavings = preSolarBill - postSolarGridBill;
       m.billSavingsInr = Math.round(monthGridSavings + exportCredit);
@@ -282,7 +284,8 @@ export function computeSimulationMetrics(
           matchedStateTariff,
           sanctionedLoadKw,
           degradationFactor,
-          tariffFactor
+          tariffFactor,
+          config.feedInTariffInr
         );
         yearSavings += (preSolarBill - postSolarGridBill) + exportCredit;
       }
