@@ -3,10 +3,14 @@ import { calculateSolarAngles } from './solar-engine';
 
 const DEG_TO_RAD = Math.PI / 180;
 
-// In-memory cache keyed by rounded coordinates (~100m precision) to prevent redundant 8,760h API fetches
+// In-memory cache & in-flight deduplication keyed by rounded coordinates (~100m precision)
 const weatherCache = new Map<
   string,
   { records: HourlyWeatherRecord[]; isReal: boolean; isFullYear: boolean }
+>();
+const inflightWeatherRequests = new Map<
+  string,
+  Promise<{ records: HourlyWeatherRecord[]; isReal: boolean; isFullYear: boolean }>
 >();
 
 function resolveGhi(
@@ -80,116 +84,131 @@ export async function fetchOpenMeteoWeatherData(
   if (!forceRefresh && weatherCache.has(cacheKey)) {
     return weatherCache.get(cacheKey)!;
   }
-  // 1. Try Historical 8,760h Archive (2023 calendar year for complete 12-month empirical data)
-  try {
-    const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime`;
+  if (!forceRefresh && inflightWeatherRequests.has(cacheKey)) {
+    return inflightWeatherRequests.get(cacheKey)!;
+  }
 
+  const requestPromise = (async () => {
+    // 1. Try Historical 8,760h Archive (2023 calendar year for complete 12-month empirical data)
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 9000); // 9s timeout
+    const timeoutId = setTimeout(() => controller.abort('Open-Meteo archive request exceeded 18s'), 18000);
+    try {
+      const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime`;
 
-    const res = await fetch(archiveUrl, { signal: controller.signal });
-    clearTimeout(timeoutId);
+      const res = await fetch(archiveUrl, { signal: controller.signal });
 
-    if (res.ok) {
-      const data = await res.json();
-      const hourly = data.hourly;
-      if (hourly && hourly.time && hourly.time.length >= 8000) {
-        const utcOffsetSec = data.utc_offset_seconds || 0;
-        const records: HourlyWeatherRecord[] = [];
+      if (res.ok) {
+        const data = await res.json();
+        const hourly = data.hourly;
+        if (hourly && hourly.time && hourly.time.length >= 8000) {
+          const utcOffsetSec = data.utc_offset_seconds || 0;
+          const records: HourlyWeatherRecord[] = [];
 
-        for (let i = 0; i < hourly.time.length; i++) {
-          const unixEnd = hourly.time[i];
-          // Backward-averaged data: evaluate sun position at midpoint (t - 30 min)
-          const unixMid = unixEnd - 1800;
-          const dtMid = new Date(unixMid * 1000);
+          for (let i = 0; i < hourly.time.length; i++) {
+            const unixEnd = hourly.time[i];
+            // Backward-averaged data: evaluate sun position at midpoint (t - 30 min)
+            const unixMid = unixEnd - 1800;
+            const dtMid = new Date(unixMid * 1000);
 
-          // Local time for diurnal profile binning
-          const localDt = new Date((unixMid + utcOffsetSec) * 1000);
-          const hour = localDt.getUTCHours();
-          const month = localDt.getUTCMonth() + 1;
+            // Local time for diurnal profile binning
+            const localDt = new Date((unixMid + utcOffsetSec) * 1000);
+            const hour = localDt.getUTCHours();
+            const month = localDt.getUTCMonth() + 1;
 
-          const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
-          const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
-          const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
-          const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
+            const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
+            const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
+            const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
+            const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
 
-          const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
-          const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
+            const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
+            const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
 
-          records.push({
-            datetime: dtMid.toISOString(),
-            hour,
-            month,
-            dni,
-            dhi,
-            ghi,
-            tempAmbientC,
-            windSpeedMs,
-          });
+            records.push({
+              datetime: dtMid.toISOString(),
+              hour,
+              month,
+              dni,
+              dhi,
+              ghi,
+              tempAmbientC,
+              windSpeedMs,
+            });
+          }
+
+          const result = { records, isReal: true, isFullYear: true };
+          weatherCache.set(cacheKey, result);
+          return result;
         }
-
-        const result = { records, isReal: true, isFullYear: true };
-        weatherCache.set(cacheKey, result);
-        return result;
       }
+    } catch (err) {
+      console.warn('Open-Meteo 8760h archive fetch failed or timed out, trying forecast API...', err);
+    } finally {
+      clearTimeout(timeoutId);
     }
-  } catch (err) {
-    console.warn('Open-Meteo 8760h archive fetch failed or timed out, trying forecast API...', err);
-  }
 
-  // 2. Fallback: High-resolution forecast API (14 days = 336 hours with wind_speed_unit=ms)
+    // 2. Fallback: High-resolution forecast API (14 days = 336 hours with wind_speed_unit=ms)
+    try {
+      const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime&past_days=7&forecast_days=7`;
+
+      const res = await fetch(forecastUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const hourly = data.hourly;
+        if (hourly && hourly.time) {
+          const utcOffsetSec = data.utc_offset_seconds || 0;
+          const records: HourlyWeatherRecord[] = [];
+
+          for (let i = 0; i < hourly.time.length; i++) {
+            const unixEnd = hourly.time[i];
+            const unixMid = unixEnd - 1800;
+            const dtMid = new Date(unixMid * 1000);
+
+            const localDt = new Date((unixMid + utcOffsetSec) * 1000);
+            const hour = localDt.getUTCHours();
+            const month = localDt.getUTCMonth() + 1;
+
+            const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
+            const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
+            const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
+            const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
+            const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
+            const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
+
+            records.push({
+              datetime: dtMid.toISOString(),
+              hour,
+              month,
+              dni,
+              dhi,
+              ghi,
+              tempAmbientC,
+              windSpeedMs,
+            });
+          }
+
+          return { records, isReal: true, isFullYear: false };
+        }
+      }
+    } catch (err) {
+      console.warn('Open-Meteo forecast fetch failed, falling back to synthetic model:', err);
+    }
+
+    // 3. Fallback: Synthetic 8,760h year
+    return {
+      records: generateSyntheticYearlyWeather(lat, lon),
+      isReal: false,
+      isFullYear: true,
+    };
+  })();
+
+  inflightWeatherRequests.set(cacheKey, requestPromise);
   try {
-    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime&past_days=7&forecast_days=7`;
-
-    const res = await fetch(forecastUrl);
-    if (res.ok) {
-      const data = await res.json();
-      const hourly = data.hourly;
-      if (hourly && hourly.time) {
-        const utcOffsetSec = data.utc_offset_seconds || 0;
-        const records: HourlyWeatherRecord[] = [];
-
-        for (let i = 0; i < hourly.time.length; i++) {
-          const unixEnd = hourly.time[i];
-          const unixMid = unixEnd - 1800;
-          const dtMid = new Date(unixMid * 1000);
-
-          const localDt = new Date((unixMid + utcOffsetSec) * 1000);
-          const hour = localDt.getUTCHours();
-          const month = localDt.getUTCMonth() + 1;
-
-          const dni = Math.max(0, hourly.direct_normal_irradiance?.[i] ?? 0);
-          const dhi = Math.max(0, hourly.diffuse_radiation?.[i] ?? 0);
-          const ghiRaw = Math.max(0, hourly.shortwave_radiation?.[i] ?? 0);
-          const ghi = resolveGhi(ghiRaw, dni, dhi, lat, lon, dtMid);
-          const tempAmbientC = hourly.temperature_2m?.[i] ?? 25;
-          const windSpeedMs = Math.max(0.1, hourly.wind_speed_10m?.[i] ?? 2.5);
-
-          records.push({
-            datetime: dtMid.toISOString(),
-            hour,
-            month,
-            dni,
-            dhi,
-            ghi,
-            tempAmbientC,
-            windSpeedMs,
-          });
-        }
-
-        return { records, isReal: true, isFullYear: false };
-      }
+    return await requestPromise;
+  } finally {
+    if (inflightWeatherRequests.get(cacheKey) === requestPromise) {
+      inflightWeatherRequests.delete(cacheKey);
     }
-  } catch (err) {
-    console.warn('Open-Meteo forecast fetch failed, falling back to synthetic model:', err);
   }
-
-  // 3. Fallback: Synthetic 8,760h year
-  return {
-    records: generateSyntheticYearlyWeather(lat, lon),
-    isReal: false,
-    isFullYear: true,
-  };
 }
 
 /**
