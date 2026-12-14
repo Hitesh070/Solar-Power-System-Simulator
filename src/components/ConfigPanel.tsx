@@ -72,7 +72,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
       : undefined;
   const datasetStale = isTariffDatasetStale(tariffDb);
   const currentFy = getCurrentIndianFiscalYear();
-  const isResidentialGridTied = !config.isOffGrid && config.loadProfileType !== 'commercial';
+  const isIndiaLocation =
+    Boolean(activeStateTariff) ||
+    location.country?.toLowerCase() === 'india' ||
+    (!location.country && Boolean(matchIndianStateTariff(location.state || location.name, tariffDb)));
+  const isResidentialGridTied =
+    isIndiaLocation && !config.isOffGrid && config.loadProfileType !== 'commercial';
   const liveSubsidyInr = calculatePmSuryaGharSubsidyInr(
     config.systemCapacityKw,
     isResidentialGridTied
