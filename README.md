@@ -355,11 +355,11 @@ flowchart TD
 Solar Grid fetches hourly meteorological data in three stages:
 1. **Primary (Historical 8,760h Archive)**:
    - **Endpoint**: `https://archive-api.open-meteo.com/v1/archive`
-   - **Parameters**: `latitude`, `longitude`, `start_date=2023-01-01`, `end_date=2023-12-31`, `hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation`, `wind_speed_unit=ms`, `timeformat=unixtime`
+   - **Parameters**: `latitude`, `longitude`, `start_date=2023-01-01`, `end_date=2023-12-31`, `hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation`, `wind_speed_unit=ms`, `timeformat=unixtime`, `timezone=auto`
    - **Handling**: 18-second abort timeout; in-flight request deduplication and in-memory cache keyed by coordinates rounded to 3 decimal places. Backward-averaged irradiance timestamps are shifted to hour midpoint (`unixEnd - 1800s`) before solar angle evaluation.
 2. **Secondary Fallback (14-Day Forecast API)**:
    - **Endpoint**: `https://api.open-meteo.com/v1/forecast`
-   - **Parameters**: `latitude`, `longitude`, `hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation`, `wind_speed_unit=ms`, `timeformat=unixtime`, `past_days=7`, `forecast_days=7`
+   - **Parameters**: `latitude`, `longitude`, `hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation`, `wind_speed_unit=ms`, `timeformat=unixtime`, `timezone=auto`, `past_days=7`, `forecast_days=7`
 3. **Offline Fallback (Synthetic 8,760h Generator)**:
    - `generateSyntheticYearlyWeather(lat, lon)` generates a 365-day hourly profile using longitude-corrected solar time, clear-sky attenuation, and June–September Indian monsoon cloud seasonality.
 

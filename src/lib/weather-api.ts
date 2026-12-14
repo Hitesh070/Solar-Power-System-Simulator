@@ -172,7 +172,7 @@ export async function fetchOpenMeteoWeatherData(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort('Open-Meteo archive request exceeded 18s'), 18000);
     try {
-      const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime`;
+      const archiveUrl = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime&timezone=auto`;
 
       const res = await fetch(archiveUrl, { signal: controller.signal });
 
@@ -227,7 +227,7 @@ export async function fetchOpenMeteoWeatherData(
 
     // 2. Fallback: High-resolution forecast API (14 days = 336 hours with wind_speed_unit=ms)
     try {
-      const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime&past_days=7&forecast_days=7`;
+      const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation&wind_speed_unit=ms&timeformat=unixtime&timezone=auto&past_days=7&forecast_days=7`;
 
       const res = await fetch(forecastUrl);
       if (res.ok) {

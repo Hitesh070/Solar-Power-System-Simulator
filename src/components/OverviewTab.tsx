@@ -47,7 +47,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
         </div>
         <div className="flex items-center gap-1.5 text-emerald-700 font-semibold text-[11px] self-end sm:self-auto bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Physics Verified</span>
+          <span>Physics Benchmark</span>
         </div>
       </div>
 
