@@ -229,20 +229,29 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
                 </div>
               </>
             )}
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">PV Modules & Racking (~60%):</span>
-              <span className="font-mono text-slate-700">{formatINR(Math.round(config.systemCostInr * 0.6))}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-slate-100">
-              <span className="text-slate-600">Inverter & Power Electronics:</span>
-              <span className="font-mono text-slate-700">{formatINR(Math.round(config.inverterCapacityKw * 10000))}</span>
-            </div>
-            {config.hasBattery && (
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-600">Battery Storage Pack:</span>
-                <span className="font-mono text-emerald-700 font-semibold">{formatINR(Math.round(config.batteryCapacityKwh * 25000))}</span>
-              </div>
-            )}
+            {(() => {
+              const inverterCapex = Math.round(config.inverterCapacityKw * 10000);
+              const batteryCapex = config.hasBattery ? Math.round(config.batteryCapacityKwh * 25000) : 0;
+              const pvRackingBosCapex = Math.max(0, config.systemCostInr - inverterCapex - batteryCapex);
+              return (
+                <>
+                  <div className="flex justify-between py-2 border-b border-slate-100">
+                    <span className="text-slate-600">PV Modules, Racking &amp; BoS:</span>
+                    <span className="font-mono text-slate-700">{formatINR(pvRackingBosCapex)}</span>
+                  </div>
+                  <div className="flex justify-between py-2 border-b border-slate-100">
+                    <span className="text-slate-600">Inverter &amp; Power Electronics:</span>
+                    <span className="font-mono text-slate-700">{formatINR(inverterCapex)}</span>
+                  </div>
+                  {config.hasBattery && (
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-600">Battery Storage Pack:</span>
+                      <span className="font-mono text-emerald-700 font-semibold">{formatINR(batteryCapex)}</span>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             <div className="flex justify-between py-2 border-b border-slate-100">
               <span className="text-slate-600">Annual Maintenance Allowance:</span>
               <span className="font-mono text-slate-700">₹{Math.round(config.systemCapacityKw * 500)}/yr</span>

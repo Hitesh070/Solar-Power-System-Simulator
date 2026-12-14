@@ -171,7 +171,7 @@ export const SystemSpecsTab: React.FC<SystemSpecsTabProps> = ({ results }) => {
                     Lithium Iron Phosphate (LiFePO4) Battery
                   </td>
                   <td className="px-5 py-3.5 text-slate-500">
-                    {config.batteryCapacityKwh} kWh usable, {config.batteryMaxPowerKw} kW output, 90% roundtrip eff, 6000 cycles
+                    {config.batteryCapacityKwh} kWh usable, {config.batteryMaxPowerKw} kW output, {Math.round(config.batteryRoundTripEfficiency * 100)}% roundtrip eff, 6000 cycles
                   </td>
                   <td className="px-5 py-3.5 text-center font-mono font-bold text-emerald-600">
                     1 unit

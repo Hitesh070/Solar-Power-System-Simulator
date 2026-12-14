@@ -181,6 +181,23 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
               );
             })()}
 
+            {/* Grid Export Curve */}
+            {(() => {
+              const points = currentDayHours.map((h, i) => {
+                const x = 50 + (i / 23) * 720;
+                const y = 220 - (h.gridExportKw / maxChartPower) * 190;
+                return `${x},${y}`;
+              });
+              return (
+                <path
+                  d={`M ${points.join(' L ')}`}
+                  fill="none"
+                  stroke="#0ea5e9"
+                  strokeWidth="1.75"
+                />
+              );
+            })()}
+
             {/* Battery SoC Curve */}
             {config.hasBattery &&
               (() => {

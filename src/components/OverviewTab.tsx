@@ -263,13 +263,19 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
           <div className="flex-1 w-full flex flex-col gap-2">
             <div className="flex justify-between text-xs">
               <span className="text-emerald-700 font-semibold">
-                {config.isOffGrid
-                  ? 'With Solar + Battery System:'
-                  : config.feedInTariffInr > 0
-                    ? 'With Solar Net-Metering:'
-                    : 'With Solar Self-Consumption:'}
+                {netAnnualBillAfterSolar < 0
+                  ? 'Net Export Credit Earned:'
+                  : config.isOffGrid
+                    ? 'With Solar + Battery System:'
+                    : config.feedInTariffInr > 0
+                      ? 'With Solar Net-Metering:'
+                      : 'With Solar Self-Consumption:'}
               </span>
-              <span className="font-mono font-bold text-emerald-700">{formatINR(netAnnualBillAfterSolar)}/year</span>
+              <span className="font-mono font-bold text-emerald-700">
+                {netAnnualBillAfterSolar < 0
+                  ? `+${formatINR(Math.abs(netAnnualBillAfterSolar))}/year`
+                  : `${formatINR(netAnnualBillAfterSolar)}/year`}
+              </span>
             </div>
             <div className="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
               <div
