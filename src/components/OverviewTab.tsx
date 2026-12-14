@@ -287,9 +287,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
         </div>
 
         <div className="mt-4 pt-3 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500">
-          <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
           <span>
-            Base SERC schedules exclude monthly FPPCA/FAC fuel surcharges and time-of-day rebates. 3D terrace obstacle shadows act as visual layout aids and do not reduce the 8,760h yield calculation.
+            <strong className="text-slate-700">Informational Estimate Only:</strong> Yields, savings, and ROI are approximate simulations, not guaranteed generation, actual vendor quotes, or binding DISCOM bills. Base SERC schedules exclude monthly FPPCA/FAC surcharges and time-of-day rebates. 3D terrace obstacle shadows act as visual layout aids and do not reduce the 8,760h yield calculation.
           </span>
         </div>
       </div>

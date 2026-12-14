@@ -10,9 +10,11 @@ import {
   Map,
   IndianRupee,
   ExternalLink,
+  LocateFixed,
+  RotateCcw,
 } from 'lucide-react';
 import { LocationData, PVSystemConfig } from '../types/solar';
-import { GeocodingResult, searchLocation } from '../lib/weather-api';
+import { GeocodingResult, getCurrentUserLocation, searchLocation } from '../lib/weather-api';
 import {
   calculatePmSuryaGharSubsidyInr,
   getBundledIndiaTariffDatabase,
@@ -29,6 +31,7 @@ interface ConfigPanelProps {
   onUpdateLocation: (loc: LocationData) => void;
   onUpdateConfig: (newConfig: Partial<PVSystemConfig>) => void;
   onOpenMap: () => void;
+  onResetDefaults?: () => void;
 }
 
 export const ConfigPanel: React.FC<ConfigPanelProps> = ({
@@ -38,11 +41,28 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
   onUpdateLocation,
   onUpdateConfig,
   onOpenMap,
+  onResetDefaults,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<GeocodingResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
   const [activeAccordion, setActiveAccordion] = useState<'pv' | 'battery' | 'econ' | null>('pv');
+
+  const handleUseCurrentLocation = async () => {
+    setIsLocating(true);
+    setGeoError(null);
+    try {
+      const detected = await getCurrentUserLocation();
+      onUpdateLocation(detected);
+      setSearchResults([]);
+    } catch (err: any) {
+      setGeoError(err?.message || 'Unable to detect current location.');
+    } finally {
+      setIsLocating(false);
+    }
+  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,34 +120,48 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         </div>
 
         {/* Search input with Map Pinpoint button */}
-        <form onSubmit={handleSearch} className="relative flex gap-2">
-          <div className="relative flex-1">
+        <form onSubmit={handleSearch} className="relative flex gap-1.5">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search city, address..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 focus:border-blue-600 text-xs text-slate-900 pl-8 pr-3 py-2 rounded-xl focus:outline-none transition focus:bg-white"
+              className="w-full bg-slate-50 border border-slate-200 focus:border-blue-600 text-xs text-slate-900 pl-8 pr-2 py-2 rounded-xl focus:outline-none transition focus:bg-white"
             />
           </div>
           <button
             type="submit"
             disabled={isSearching}
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition shrink-0"
           >
             {isSearching ? '...' : 'Find'}
           </button>
           <button
             type="button"
+            onClick={handleUseCurrentLocation}
+            disabled={isLocating}
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition flex items-center gap-1 shrink-0 disabled:opacity-50"
+            title="Use Current GPS Location"
+          >
+            <LocateFixed className={`w-3.5 h-3.5 text-blue-600 ${isLocating ? 'animate-pulse' : ''}`} />
+            <span className="hidden xl:inline">{isLocating ? '...' : 'GPS'}</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenMap}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shrink-0 shadow-sm"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1 shrink-0 shadow-sm"
             title="Open Interactive Map to pinpoint exact location"
           >
             <Map className="w-3.5 h-3.5 text-white" />
-            <span>Map Pin</span>
+            <span>Map</span>
           </button>
         </form>
+
+        {geoError && (
+          <p className="mt-1.5 text-[11px] text-rose-600 font-medium">{geoError}</p>
+        )}
 
         {/* Autocomplete dropdown */}
         {searchResults.length > 0 && (
@@ -147,14 +181,21 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
         )}
 
         {/* Active location tag */}
-        <div className="mt-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 flex items-center justify-between">
-          <span className="font-semibold text-slate-900 truncate">{location.name}</span>
-          <button
-            onClick={onOpenMap}
-            className="text-[11px] text-blue-600 hover:underline font-semibold shrink-0 ml-2"
-          >
-            Change
-          </button>
+        <div className="mt-2 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-slate-900 truncate">{location.name}</span>
+            <button
+              onClick={onOpenMap}
+              className="text-[11px] text-blue-600 hover:underline font-semibold shrink-0 ml-2"
+            >
+              Change
+            </button>
+          </div>
+          {location.accuracyMeters !== undefined && (
+            <span className={`text-[10px] font-mono ${location.accuracyMeters > 150 ? 'text-amber-700' : 'text-emerald-700'}`}>
+              GPS Accuracy: ±{location.accuracyMeters} m{location.accuracyMeters > 150 ? ' (approximate, refine on Map)' : ''}
+            </span>
+          )}
         </div>
       </div>
 
@@ -698,6 +739,17 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           </div>
         )}
       </div>
+
+      {onResetDefaults && (
+        <button
+          type="button"
+          onClick={onResetDefaults}
+          className="mt-1 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 py-2 rounded-xl transition"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset to Chennai Default</span>
+        </button>
+      )}
     </div>
   );
 };

@@ -5,6 +5,7 @@ export interface LocationData {
   state?: string;
   country?: string;
   elevationMeters?: number;
+  accuracyMeters?: number;
 }
 
 export interface PVSystemConfig {

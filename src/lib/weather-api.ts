@@ -1,4 +1,4 @@
-import { HourlyWeatherRecord } from '../types/solar';
+import { HourlyWeatherRecord, LocationData } from '../types/solar';
 import { calculateSolarAngles } from './solar-engine';
 
 const DEG_TO_RAD = Math.PI / 180;
@@ -68,6 +68,85 @@ export async function searchLocation(query: string): Promise<GeocodingResult[]> 
     console.warn('Geocoding search failed, fallback to local search:', err);
     return [];
   }
+}
+
+/**
+ * Reverse geocodes coordinates using OpenStreetMap Nominatim (zoom=18 for street/locality precision).
+ */
+export async function reverseGeocodeLocation(
+  lat: number,
+  lon: number
+): Promise<{ name: string; state?: string; country?: string }> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (res.ok) {
+      const data = await res.json();
+      const suburb =
+        data.address?.suburb ||
+        data.address?.neighbourhood ||
+        data.address?.road ||
+        '';
+      const city =
+        data.address?.city ||
+        data.address?.town ||
+        data.address?.village ||
+        data.address?.state_district ||
+        '';
+      const state = data.address?.state || data.address?.state_district || undefined;
+      const country = data.address?.country || undefined;
+      const formatted =
+        [suburb, city, state, country].filter(Boolean).join(', ') ||
+        (data.display_name ? data.display_name.split(',').slice(0, 3).join(', ') : `${lat.toFixed(4)}°, ${lon.toFixed(4)}°`);
+      return { name: formatted, state, country };
+    }
+  } catch (err) {
+    console.warn('Reverse geocode error:', err);
+  }
+  return { name: `${lat.toFixed(4)}°, ${lon.toFixed(4)}°` };
+}
+
+/**
+ * Requests high-accuracy browser geolocation and reverse-geocodes the coordinates.
+ */
+export function getCurrentUserLocation(): Promise<LocationData> {
+  return new Promise((resolve, reject) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      reject(new Error('Geolocation is not supported by your browser.'));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const accuracyMeters = Math.round(pos.coords.accuracy);
+        const geo = await reverseGeocodeLocation(lat, lon);
+        resolve({
+          name: geo.name,
+          latitude: lat,
+          longitude: lon,
+          state: geo.state,
+          country: geo.country,
+          accuracyMeters,
+        });
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          reject(new Error('Location permission denied. Please allow location access or pick on Map.'));
+        } else if (err.code === err.TIMEOUT) {
+          reject(new Error('Location request timed out. Try again or use Map Pin.'));
+        } else {
+          reject(new Error('Unable to detect current location. Please search or use Map Pin.'));
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  });
 }
 
 /**

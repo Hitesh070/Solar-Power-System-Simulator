@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin, Search, Check, X, Crosshair, Loader2 } from 'lucide-react';
+import { MapPin, Search, Check, X, Crosshair, Loader2, LocateFixed } from 'lucide-react';
 import { LocationData } from '../types/solar';
+import { getCurrentUserLocation } from '../lib/weather-api';
 
 interface MapPickerModalProps {
   isOpen: boolean;
@@ -30,12 +31,19 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isReverseGeocoding, setIsReverseGeocoding] = useState<boolean>(false);
+  const [isLocating, setIsLocating] = useState<boolean>(false);
+  const [accuracyMeters, setAccuracyMeters] = useState<number | undefined>(initialLocation.accuracyMeters);
+  const [geoError, setGeoError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setCurrentLat(initialLocation.latitude);
     setCurrentLon(initialLocation.longitude);
     setLocationName(initialLocation.name);
+    setLocationState(initialLocation.state);
+    setLocationCountry(initialLocation.country);
+    setAccuracyMeters(initialLocation.accuracyMeters);
+    setGeoError(null);
     setLocationState(initialLocation.state);
     setLocationCountry(initialLocation.country);
 
@@ -181,6 +189,29 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
     }
   };
 
+  const handleLocateMe = async () => {
+    setIsLocating(true);
+    setGeoError(null);
+    try {
+      const detected = await getCurrentUserLocation();
+      setCurrentLat(detected.latitude);
+      setCurrentLon(detected.longitude);
+      setLocationName(detected.name);
+      setLocationState(detected.state);
+      setLocationCountry(detected.country);
+      setAccuracyMeters(detected.accuracyMeters);
+
+      if (mapInstanceRef.current && markerRef.current) {
+        mapInstanceRef.current.flyTo([detected.latitude, detected.longitude], 16, { duration: 1.0 });
+        markerRef.current.setLatLng([detected.latitude, detected.longitude]);
+      }
+    } catch (err: any) {
+      setGeoError(err?.message || 'Unable to detect current location.');
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
   const handleConfirm = () => {
     onSelectLocation({
       name: locationName,
@@ -188,6 +219,7 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
       longitude: currentLon,
       state: locationState,
       country: locationCountry,
+      accuracyMeters,
     });
     onClose();
   };
@@ -238,7 +270,29 @@ export const MapPickerModal: React.FC<MapPickerModalProps> = ({
             >
               {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Search'}
             </button>
+            <button
+              type="button"
+              onClick={handleLocateMe}
+              disabled={isLocating}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+              title="Use current GPS location"
+            >
+              {isLocating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+              ) : (
+                <LocateFixed className="w-3.5 h-3.5 text-blue-600" />
+              )}
+              <span>Locate Me</span>
+            </button>
           </form>
+          {geoError && (
+            <p className="mt-2 text-xs text-rose-600 font-medium">{geoError}</p>
+          )}
+          {accuracyMeters !== undefined && (
+            <p className={`mt-1.5 text-[11px] font-mono ${accuracyMeters > 150 ? 'text-amber-700' : 'text-emerald-700'}`}>
+              GPS Accuracy: ±{accuracyMeters} m{accuracyMeters > 150 ? ' (approximate, drag pin to fine-tune)' : ''}
+            </p>
+          )}
 
           {/* Autocomplete Dropdown */}
           {searchResults.length > 0 && (

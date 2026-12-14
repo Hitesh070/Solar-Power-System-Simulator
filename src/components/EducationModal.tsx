@@ -65,7 +65,7 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
               <Compass className="w-4 h-4 text-sky-600" /> 2. Transposition Model: Plane of Array (POA) with ASHRAE IAM
             </h3>
             <p className="mb-2">
-              To model sunlight striking a tilted rooftop array, HI Grid applies the <strong>Hay-Davies transposition model</strong> with an <strong>ASHRAE Incidence Angle Modifier (IAM, b₀ = 0.05)</strong> and eccentricity-corrected extraterrestrial irradiance:
+              To model sunlight striking a tilted rooftop array, Solar Grid applies the <strong>Hay-Davies transposition model</strong> with an <strong>ASHRAE Incidence Angle Modifier (IAM, b₀ = 0.05)</strong> and eccentricity-corrected extraterrestrial irradiance:
             </p>
             <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-sky-800 my-2 shadow-sm overflow-x-auto">
               POA = I_beam + I_diffuse + I_ground<br />
@@ -86,7 +86,7 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
               <Zap className="w-4 h-4 text-emerald-600" /> 3. Operating Cell Temperature (Faiman Model, IEC 61853)
             </h3>
             <p className="mb-2">
-              Dark silicon cells heat above ambient air under sunlight. HI Grid implements the <strong>Faiman heat transfer model</strong>:
+              Dark silicon cells heat above ambient air under sunlight. Solar Grid implements the <strong>Faiman heat transfer model</strong>:
             </p>
             <div className="bg-white border border-slate-200 rounded-xl p-3 font-mono text-[11px] text-emerald-800 my-2 shadow-sm overflow-x-auto">
               T_cell = T_amb + POA / (U_0 + U_1 × v_roof)<br />

@@ -55,6 +55,7 @@ export function App() {
         setTariffDb(db);
       }
     });
+
     return () => {
       cancelled = true;
     };
@@ -158,6 +159,11 @@ export function App() {
     executeSimulation(location, config, tariffDb, true);
   };
 
+  const handleResetDefaults = () => {
+    setLocation(defaultPreset.location);
+    setConfig(defaultPreset.config);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white">
       {/* Top Navigation Bar */}
@@ -181,6 +187,7 @@ export function App() {
             onUpdateLocation={handleUpdateLocation}
             onUpdateConfig={handleUpdateConfig}
             onOpenMap={() => setIsMapOpen(true)}
+            onResetDefaults={handleResetDefaults}
           />
         </aside>
 
@@ -330,29 +337,34 @@ export function App() {
       />
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-slate-200 bg-white px-6 py-3.5 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Sun className="w-3.5 h-3.5 text-amber-500" />
-          <span className="flex items-center gap-1 font-semibold text-slate-800">
-            <span>HI Grid</span>
-            <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-          </span>
-          <span>•</span>
-          <span>Solar Power System Simulator</span>
-          <span>•</span>
-          <span>Open-Meteo & NREL Reference Models</span>
+      <footer className="mt-auto border-t border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 flex flex-col gap-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Sun className="w-3.5 h-3.5 text-amber-500" />
+            <span className="flex items-center gap-1 font-semibold text-slate-800">
+              <span>Solar Grid</span>
+              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            </span>
+            <span>•</span>
+            <span>Solar Power System Simulator</span>
+            <span>•</span>
+            <span>Open-Meteo & NREL Reference Models</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/Hitesh070/Solar-Power-System-Simulator"
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-medium"
+            >
+              <Github className="w-4 h-4" />
+              <span>GitHub Repository</span>
+            </a>
+          </div>
         </div>
-        <div className="flex items-center gap-4">
-          <a
-            href="https://github.com/Hitesh070/Solar-Power-System-Simulator"
-            target="_blank"
-            rel="noreferrer"
-            className="text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 font-medium"
-          >
-            <Github className="w-4 h-4" />
-            <span>GitHub Repository</span>
-          </a>
-        </div>
+        <p className="text-[11px] text-slate-400 text-center sm:text-left">
+          Disclaimer: All energy yields, utility savings, BOM equipment prices, subsidies, and ROI figures are informational estimates only, not actual vendor quotes, binding DISCOM bills, or professional advice. Verify all specs and local tariff orders before purchasing.
+        </p>
       </footer>
     </div>
   );

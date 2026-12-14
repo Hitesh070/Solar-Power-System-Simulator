@@ -1,4 +1,4 @@
-# HI Grid: Solar Power System Simulator
+# Solar Grid: Solar Power System Simulator
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
@@ -11,7 +11,9 @@
   <img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="License MIT" />
 </p>
 
-HI Grid is a browser-based photovoltaic (PV) and battery storage simulator built for **Indian rooftop solar conditions**. It runs 8,760-hour time-series simulations using Open-Meteo satellite irradiance, models flat reinforced cement concrete (RCC) terrace layouts in Three.js, and calculates 25-year returns across all 36 Indian State and Union Territory FY 2025-26 DISCOM tariff schedules.
+Solar Grid is a browser-based photovoltaic (PV) and battery storage simulator built for **Indian rooftop solar conditions**. It runs 8,760-hour time-series simulations using Open-Meteo satellite irradiance, models flat reinforced cement concrete (RCC) terrace layouts in Three.js, and calculates 25-year indicative returns across all 36 Indian State and Union Territory FY 2025-26 DISCOM tariff schedules.
+
+> **Disclaimer:** Solar Grid provides informational and educational estimates only. Simulated yields, utility bill savings, BOM equipment prices, subsidies, and ROI projections are not actual vendor quotes, binding DISCOM bills, or professional engineering/financial advice. Always verify site shading, structural safety, and active tariff orders before purchasing.
 
 ---
 
@@ -45,7 +47,7 @@ HI Grid is a browser-based photovoltaic (PV) and battery storage simulator built
 
 ## 1. Project Overview
 
-HI Grid computes deterministic hourly PV generation, battery dispatch, and utility billing inside the browser. Generic calculators rely on monthly average peak sun hours and flat export assumptions. HI Grid runs hour-by-hour irradiance transposition, Faiman cell thermodynamics, part-load inverter efficiency curves, and Indian SERC domestic unit-slab billing.
+Solar Grid computes deterministic hourly PV generation, battery dispatch, and utility billing inside the browser. Generic calculators rely on monthly average peak sun hours and flat export assumptions. Solar Grid runs hour-by-hour irradiance transposition, Faiman cell thermodynamics, part-load inverter efficiency curves, and Indian SERC domestic unit-slab billing.
 
 ---
 
@@ -58,7 +60,7 @@ Generic solar estimators introduce large errors on Indian urban installations:
 3. **Mismatched Utility Billing**: Flat-rate calculators ignore telescopic unit slabs, fixed monthly demand charges, electricity duties, net-metering export credit caps, and PM Surya Ghar central subsidies.
 
 ### Engineering Approach
-HI Grid pairs an 8,760-hour physics core with an Indian tariff engine:
+Solar Grid pairs an 8,760-hour physics core with an Indian tariff engine:
 - **Spencer / NOAA Solar Geometry**: Computes solar zenith, elevation, azimuth, and equation of time with atmospheric refraction correction.
 - **Hay-Davies POA & ASHRAE IAM**: Transposes GHI, DNI, and DHI onto tilted modules using eccentricity-corrected extraterrestrial irradiance ($I_0$) and ASHRAE glass reflection loss ($b_0 = 0.05$).
 - **Faiman Thermal Model (IEC 61853)**: Computes cell operating temperature ($T_{\text{cell}}$) from POA irradiance, ambient temperature, and roof-adjusted wind velocity ($v_{\text{roof}} = 0.76 \cdot v_{10\text{m}}$).
@@ -86,7 +88,8 @@ HI Grid pairs an 8,760-hour physics core with an Indian tariff engine:
 - **36 State/UT FY 2025-26 Unit-Slab Billing Engine**: Bundled and fetchable tariff database (`india-tariffs.json`) covering all 36 Indian States and Union Territories. For residential grid-tied Indian sites, applies 1:1 monthly import/export unit offset, bills remaining net grid import through state domestic telescopic/flat unit slabs, adds fixed charges and electricity duty, and credits surplus exported units at the state export/APPC rate. Commercial and non-India locations fall back to flat tariffs.
 - **PM Surya Ghar Subsidy Toggle**: Optional residential grid-tied CFA deduction (`₹30,000` for 1 kW, `₹60,000` for 2 kW, capped at `₹78,000` for $\ge 3\text{ kW}$) applied to Year 0 CAPEX, payback period, and LCOE.
 - **CEA Version 22.0 Grid Carbon Offset**: Calculates annual avoided $\text{CO}_2$ using the CEA FY 2025-26 weighted average India grid emission factor of **0.675 kg $\text{CO}_2$/kWh**.
-- **Verified FY 2025-26 Benchmark Presets**:
+- **Verified FY 2025-26 Benchmark Presets (6 Presets, Default: Chennai)**:
+  - **Chennai, Tamil Nadu (TNPDCL / TNERC, Default)**: 6.6 kW + 10 kWh LiFePO4 battery (₹4,79,000 indicative turnkey BOM CAPEX). FY 2025-26 bi-monthly LT-IA slabs converted to monthly equivalents (₹4.95 to ₹11.55/kWh, 0% domestic ED); ₹3.61/kWh generic feed-in credit.
   - **Bengaluru, Karnataka (BESCOM / KERC)**: 6.6 kW + 10 kWh LiFePO4 battery (₹4,79,000 turnkey BOM CAPEX). FY 2025-26 LT-1/LT-2 flat domestic rate ₹5.80/kWh + ₹145/kW/month fixed + 9% Electricity Duty; ₹3.89/kWh non-subsidized export credit (₹1.96 to ₹2.58/kWh for PM Surya Ghar subsidized tiers).
   - **Mumbai, Maharashtra (MSEDCL / MERC)**: 50 kW commercial rooftop. FY 2025-26 LT-II(A) commercial base ₹5.55 to ₹6.55/kWh + ~₹2.10/kWh wheeling before 21% Electricity Duty & FAC (domestic LT-I(B) slabs ₹5.74 to ₹19.15/kWh incl. wheeling + 16% ED); ~₹2.82/kWh net-metering surplus buyback.
   - **Jaipur, Rajasthan (JVVNL / RERC)**: 3.5 kW + 15 kWh standalone off-grid preset (avoided diesel benchmark ₹22.00/kWh). FY 2025-26 domestic slabs ₹4.75 to ₹7.50/kWh (+ ₹0.40/kWh duty + ₹0.70 to ₹1.00/kWh regulatory surcharge); ~₹3.26/kWh net-metering surplus credit.
@@ -259,7 +262,7 @@ Solar-Power-System-Simulator/
     │   ├── india-tariffs.ts                          # 36 State/UT slab billing & PM Surya Ghar CFA
     │   ├── financial-engine.ts                       # Net-metering, LCOE, cash flow & CEA CO2
     │   ├── weather-api.ts                            # Open-Meteo archive/forecast client & synthetic
-    │   ├── mock-presets.ts                           # 5 Indian city benchmark presets
+    │   ├── mock-presets.ts                           # 6 Indian city benchmark presets (Chennai default)
     │   └── simulator.ts                              # Annual simulation orchestrator
     │
     ├── test/
@@ -273,7 +276,7 @@ Solar-Power-System-Simulator/
 
 ## 7. Hardware Requirements
 
-HI Grid executes in the browser using standard WebGL rendering. Any desktop or laptop with a WebGL-capable GPU runs the 3D scene and 8,760-hour simulation locally.
+Solar Grid executes in the browser using standard WebGL rendering. Any desktop or laptop with a WebGL-capable GPU runs the 3D scene and 8,760-hour simulation locally.
 
 ---
 
@@ -312,7 +315,7 @@ HI Grid executes in the browser using standard WebGL rendering. Any desktop or l
 
 ## 10. Usage Instructions
 
-1. **Location & Preset Selection**: Choose one of the 5 Indian benchmark presets from the top bar, search an address via Nominatim, or drop a pin in the Leaflet map modal.
+1. **Location, GPS & Preset Selection**: Starts in Chennai, Tamil Nadu by default; choose any of the 6 Indian benchmark presets from the top bar, search an address via Nominatim, click **GPS / Locate Me** for high-accuracy browser geolocation (`±m` accuracy indicator), or drop a pin in the Leaflet map modal.
 2. **PV & Storage Sizing**: Adjust DC capacity, panel tilt, azimuth, losses, inverter size, and optional LiFePO4 battery capacity in the left configuration panel.
 3. **Tariff & Subsidy Controls**: Use Indian state slab billing (`india-slab` for residential grid-tied Indian sites) or flat rates, and toggle optional **PM Surya Ghar CFA** (`₹30k` / `₹60k` / `₹78k` cap) to inspect net CAPEX, payback, and LCOE.
 4. **3D Terrace Visual Inspection**: Open the 3D Studio tab, scrub **Time of Day** (`00:00` to `23:54`), pick a **Season** (solstices or equinoxes), switch camera presets (`Isometric`, `Rooftop (Top)`, `Front Elevation`, `Sun Follow`), and orbit/zoom to inspect visual shadows from the parapet walls, mumty room, and overhead water tank. Visual 3D shadows do not alter the 8,760-hour electrical yield numbers.
@@ -349,7 +352,7 @@ flowchart TD
 ## 12. API & Automation Documentation
 
 ### Open-Meteo Solar Data Ingestion (`src/lib/weather-api.ts`)
-HI Grid fetches hourly meteorological data in three stages:
+Solar Grid fetches hourly meteorological data in three stages:
 1. **Primary (Historical 8,760h Archive)**:
    - **Endpoint**: `https://archive-api.open-meteo.com/v1/archive`
    - **Parameters**: `latitude`, `longitude`, `start_date=2023-01-01`, `end_date=2023-12-31`, `hourly=temperature_2m,wind_speed_10m,direct_normal_irradiance,diffuse_radiation,shortwave_radiation`, `wind_speed_unit=ms`, `timeformat=unixtime`
@@ -380,13 +383,13 @@ Run `npm test` (`vite-node src/test/verify-physics.ts`) to execute the automated
 
 ## 14. Configuration
 
-Simulation inputs follow the `PVSystemConfig` contract in `src/types/solar.ts`. The default preset loaded at startup (`residential-standard` in `src/lib/mock-presets.ts`, Bengaluru, Karnataka) uses:
+Simulation inputs follow the `PVSystemConfig` contract in `src/types/solar.ts`. The default preset loaded at startup (`chennai-residential` in `src/lib/mock-presets.ts`, Chennai, Tamil Nadu) uses:
 
 ```typescript
-// Default PVSystemConfig values (Bengaluru 6.6 kW + 10 kWh Battery preset)
+// Default PVSystemConfig values (Chennai 6.6 kW + 10 kWh Battery preset)
 const defaultConfig: PVSystemConfig = {
   systemCapacityKw: 6.6,
-  panelTiltDeg: 15,
+  panelTiltDeg: 13,
   panelAzimuthDeg: 180, // True South
   panelEfficiencyPercent: 21.2,
   tempCoefficientPmax: -0.35, // -0.35%/°C
@@ -402,9 +405,9 @@ const defaultConfig: PVSystemConfig = {
   loadProfileType: 'residential',
   isOffGrid: false,
   tariffMode: 'india-slab',
-  stateCode: 'KA',
-  gridElectricityRateInr: 5.80,
-  feedInTariffInr: 3.89,
+  stateCode: 'TN',
+  gridElectricityRateInr: 11.55,
+  feedInTariffInr: 3.61,
   systemCostInr: 479000,
   annualDegradationPercent: 0.5,
 };
@@ -421,7 +424,7 @@ Optional fields on `PVSystemConfig` include `applyPmSuryaGharSubsidy` (residenti
    - *Fix*: Enable hardware acceleration in browser settings (e.g. `chrome://settings/system`).
 2. **Open-Meteo Weather Request Times Out**:
    - *Cause*: Network firewall or rate limit blocks `archive-api.open-meteo.com`.
-   - *Fix*: HI Grid falls back automatically to the 14-day Open-Meteo Forecast API and then to `generateSyntheticYearlyWeather` for any coordinates.
+   - *Fix*: Solar Grid falls back automatically to the 14-day Open-Meteo Forecast API and then to `generateSyntheticYearlyWeather` for any coordinates.
 3. **Payback Shows `> 25 Years`**:
    - *Cause*: High turnkey CAPEX relative to annual generation, low retail slab rate, or oversized off-grid battery bank.
    - *Fix*: Check CAPEX, toggle PM Surya Ghar CFA if eligible for a residential grid-tied system, or verify the selected state tariff and daily consumption.

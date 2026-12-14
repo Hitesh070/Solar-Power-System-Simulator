@@ -23,14 +23,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   const exportSimulationData = () => {
     if (!simulationResults) return;
 
+    const exportPayload = {
+      disclaimer:
+        'Informational & educational estimate only. Not actual vendor quotes, guaranteed solar yields, binding utility bills, or professional engineering/financial advice.',
+      exportedAt: new Date().toISOString(),
+      ...simulationResults,
+    };
     const dataStr =
       'data:text/json;charset=utf-8,' +
-      encodeURIComponent(JSON.stringify(simulationResults, null, 2));
+      encodeURIComponent(JSON.stringify(exportPayload, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute(
       'download',
-      `HI_Grid_Solar_Report_${simulationResults.location.name.replace(/[^a-zA-Z0-9]/g, '_')}.json`
+      `Solar_Grid_Solar_Report_${simulationResults.location.name.replace(/[^a-zA-Z0-9]/g, '_')}.json`
     );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
@@ -47,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
-              <span>HI Grid</span>
+              <span>Solar Grid</span>
               <Zap className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
             </h1>
           </div>

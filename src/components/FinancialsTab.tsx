@@ -3,6 +3,7 @@ import {
   TrendingUp,
   PiggyBank,
   CheckCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import { CompleteSimulationResults } from '../types/solar';
 import { formatINR } from '../lib/financial-engine';
@@ -26,6 +27,14 @@ export const FinancialsTab: React.FC<FinancialsTabProps> = ({ results }) => {
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Informational Estimate Disclaimer */}
+      <div className="bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5 shadow-sm">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <span>
+          <strong>Informational Projection Only:</strong> Not financial, tax, or investment advice. Actual savings, payback period, subsidies, and hardware replacement costs depend on your vendor quote, DISCOM tariff orders, FPPCA/FAC surcharges, and site shading.
+        </span>
+      </div>
+
       {/* Financial Executive Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">

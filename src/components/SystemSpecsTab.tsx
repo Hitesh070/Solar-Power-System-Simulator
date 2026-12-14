@@ -97,6 +97,14 @@ export const SystemSpecsTab: React.FC<SystemSpecsTabProps> = ({ results }) => {
         </div>
       </div>
 
+      {/* BOM Indicative Pricing Notice */}
+      <div className="bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5 shadow-sm">
+        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <span>
+          <strong>Indicative Reference Prices Only:</strong> Listed component prices and turnkey CAPEX are approximate planning benchmarks, not actual vendor quotes or binding procurement offers. Confirm exact ratings, structural load capacity, and pricing with a licensed solar EPC installer.
+        </span>
+      </div>
+
       {/* Bill of Materials (BOM) Table */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
