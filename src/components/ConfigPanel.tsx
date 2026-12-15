@@ -119,8 +119,8 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
           </span>
         </div>
 
-        {/* Search input with Map Pinpoint button */}
-        <form onSubmit={handleSearch} className="relative flex gap-1.5">
+        {/* Search input with GPS & Map buttons */}
+        <form onSubmit={handleSearch} className="relative flex flex-col sm:flex-row gap-1.5">
           <div className="relative flex-1 min-w-0">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -131,32 +131,34 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
               className="w-full bg-slate-50 border border-slate-200 focus:border-blue-600 text-xs text-slate-900 pl-8 pr-2 py-2 rounded-xl focus:outline-none transition focus:bg-white"
             />
           </div>
-          <button
-            type="submit"
-            disabled={isSearching}
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition shrink-0"
-          >
-            {isSearching ? '...' : 'Find'}
-          </button>
-          <button
-            type="button"
-            onClick={handleUseCurrentLocation}
-            disabled={isLocating}
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition flex items-center gap-1 shrink-0 disabled:opacity-50"
-            title="Use Current GPS Location"
-          >
-            <LocateFixed className={`w-3.5 h-3.5 text-blue-600 ${isLocating ? 'animate-pulse' : ''}`} />
-            <span className="hidden xl:inline">{isLocating ? '...' : 'GPS'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenMap}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1 shrink-0 shadow-sm"
-            title="Open Interactive Map to pinpoint exact location"
-          >
-            <Map className="w-3.5 h-3.5 text-white" />
-            <span>Map</span>
-          </button>
+          <div className="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
+            <button
+              type="submit"
+              disabled={isSearching}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition text-center"
+            >
+              {isSearching ? '...' : 'Find'}
+            </button>
+            <button
+              type="button"
+              onClick={handleUseCurrentLocation}
+              disabled={isLocating}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 transition flex items-center justify-center gap-1 disabled:opacity-50"
+              title="Use Current GPS Location"
+            >
+              <LocateFixed className={`w-3.5 h-3.5 text-blue-600 ${isLocating ? 'animate-pulse' : ''}`} />
+              <span className="sm:hidden xl:inline">{isLocating ? '...' : 'GPS'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenMap}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm"
+              title="Open Interactive Map to pinpoint exact location"
+            >
+              <Map className="w-3.5 h-3.5 text-white" />
+              <span>Map</span>
+            </button>
+          </div>
         </form>
 
         {geoError && (

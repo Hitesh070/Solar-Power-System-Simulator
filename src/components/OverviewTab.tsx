@@ -52,15 +52,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
       </div>
 
       {/* KPI Highlight Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         {/* Card 1: Annual Yield */}
-        <div className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 transition shadow-sm flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-3.5 sm:p-4 transition shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider">Annual Yield</span>
             <Sun className="w-4 h-4 text-blue-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {financials.annualGenerationKwh.toLocaleString('en-IN')}
               <span className="text-xs font-normal text-slate-500 font-sans ml-1">kWh</span>
             </div>
@@ -77,7 +77,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
             <BatteryCharging className="w-4 h-4 text-emerald-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {financials.selfConsumptionPercent}%
             </div>
             <div className="text-[11px] text-emerald-700 font-mono font-medium mt-0.5">
@@ -93,7 +93,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
             <IndianRupee className="w-4 h-4 text-blue-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {formatINR(financials.annualTotalSavingsInr)}
             </div>
             <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
@@ -109,7 +109,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
             <TrendingUp className="w-4 h-4 text-purple-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {financials.paybackPeriodYears > 25 ? '> 25' : financials.paybackPeriodYears}
               <span className="text-xs font-normal text-slate-500 font-sans ml-1">yrs</span>
             </div>
@@ -126,7 +126,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
             <Zap className="w-4 h-4 text-blue-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {formatINR(financials.twentyFiveYearSavingsInr)}
             </div>
             <div className="text-[11px] text-blue-700 font-mono font-medium mt-0.5">
@@ -142,7 +142,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ results }) => {
             <Leaf className="w-4 h-4 text-emerald-600" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 tracking-tight font-mono">
+            <div className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-mono">
               {financials.carbonOffsetTonnesPerYear}
               <span className="text-xs font-normal text-slate-500 font-sans ml-1">t/yr</span>
             </div>

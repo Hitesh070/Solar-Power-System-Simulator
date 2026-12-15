@@ -165,7 +165,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-slate-900 selection:text-white">
       {/* Top Navigation Bar */}
       <Navbar
         onSelectPreset={handleSelectPreset}
@@ -177,9 +177,32 @@ export function App() {
       />
 
       {/* Main Workspace Layout */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <main className="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left Column: Configuration & Hardware Parameters */}
-        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+        <aside className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4 min-w-0">
+          {/* Mobile Preset Selector (Navbar hides preset dropdown below md) */}
+          <div className="md:hidden bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+            <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">
+              Quick Benchmark Preset
+            </label>
+            <select
+              onChange={(e) => {
+                const selected = PRESETS.find((p) => p.id === e.target.value);
+                if (selected) handleSelectPreset(selected);
+              }}
+              defaultValue=""
+              className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-700 rounded-xl px-3 py-2 font-medium focus:outline-none focus:border-blue-600"
+            >
+              <option value="" disabled>
+                Load Benchmark Preset...
+              </option>
+              {PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.name} ({preset.badge})
+                </option>
+              ))}
+            </select>
+          </div>
           <ConfigPanel
             location={location}
             config={config}
@@ -192,7 +215,7 @@ export function App() {
         </aside>
 
         {/* Right Column: Dashboards & Visualizations */}
-        <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+        <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4 min-w-0">
           {/* Tab Navigation Segmented Bar */}
           <div className="bg-white border border-slate-200 p-1 rounded-xl flex items-center gap-1 overflow-x-auto shadow-sm">
             <button

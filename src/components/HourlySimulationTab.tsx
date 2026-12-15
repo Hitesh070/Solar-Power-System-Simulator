@@ -44,7 +44,7 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
         </div>
 
         {/* Day Slider */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
             Day {safeDayIndex + 1} of {totalDays}:
           </span>
@@ -54,18 +54,18 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
             max={totalDays - 1}
             value={safeDayIndex}
             onChange={(e) => setSelectedDayIndex(parseInt(e.target.value))}
-            className="w-32 accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded"
+            className="flex-1 sm:w-32 accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded"
           />
-          <span className="text-xs font-mono font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+          <span className="text-xs font-mono font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 whitespace-nowrap">
             {currentDayHours[0]?.datetime.split('T')[0] || `Day ${safeDayIndex + 1}`}
           </span>
         </div>
       </div>
 
       {/* Main Hourly Chart */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
-          <div className="flex items-center gap-4 text-xs font-medium">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-200 pb-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 text-xs font-medium">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-900" />
               <span className="text-slate-700">Solar AC (kW)</span>
@@ -87,7 +87,7 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
           </div>
 
           {activeHourData && (
-            <div className="text-xs bg-slate-50 px-3 py-1 rounded-xl border border-slate-200 flex items-center gap-2">
+            <div className="text-[11px] sm:text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2">
               <span className="text-slate-500">Hour {activeHourData.hour}:00</span>
               <span className="text-slate-900 font-mono font-bold">
                 PV: {activeHourData.solarAcPowerKw} kW
@@ -105,7 +105,7 @@ export const HourlySimulationTab: React.FC<HourlySimulationTabProps> = ({ result
         </div>
 
         {/* SVG Curve Chart */}
-        <div className="relative w-full h-72">
+        <div className="relative w-full h-56 sm:h-72">
           <svg
             viewBox="0 0 800 240"
             className="w-full h-full overflow-visible"

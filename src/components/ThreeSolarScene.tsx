@@ -263,6 +263,27 @@ export const ThreeSolarScene: React.FC<ThreeSolarSceneProps> = ({
     isDraggingRef.current = false;
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    isDraggingRef.current = true;
+    prevMousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDraggingRef.current || e.touches.length !== 1) return;
+    const deltaX = e.touches[0].clientX - prevMousePosRef.current.x;
+    const deltaY = e.touches[0].clientY - prevMousePosRef.current.y;
+    prevMousePosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+
+    cameraThetaRef.current -= deltaX * 0.008;
+    cameraPhiRef.current = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, cameraPhiRef.current - deltaY * 0.008));
+    updateCameraPosition();
+  };
+
+  const handleTouchEnd = () => {
+    isDraggingRef.current = false;
+  };
+
   const handleWheel = (e: React.WheelEvent) => {
     cameraRadiusRef.current = Math.max(12, Math.min(50, cameraRadiusRef.current + e.deltaY * 0.02));
     updateCameraPosition();
@@ -295,27 +316,30 @@ export const ThreeSolarScene: React.FC<ThreeSolarSceneProps> = ({
     <div className="relative flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
       {/* 3D Canvas Viewport */}
       <div
-        className="w-full h-[460px] cursor-grab active:cursor-grabbing relative select-none"
+        className="w-full h-[320px] sm:h-[460px] cursor-grab active:cursor-grabbing relative select-none touch-none"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
         onWheel={handleWheel}
       >
         <div ref={mountRef} className="absolute inset-0 w-full h-full pointer-events-none" />
         {/* HUD Top-Left: Solar Elevation & Azimuth */}
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-          <div className="bg-white/90 backdrop-blur-md border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm text-xs flex items-center gap-3">
-            <div className={`w-2.5 h-2.5 rounded-full ${isSunUp ? 'bg-slate-900' : 'bg-slate-400'}`} />
+        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 flex flex-col gap-1.5 sm:gap-2 max-w-[calc(100%-1.5rem)]">
+          <div className="bg-white/90 backdrop-blur-md border border-slate-200 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm text-[11px] sm:text-xs flex items-center gap-2 sm:gap-3 w-fit">
+            <div className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full ${isSunUp ? 'bg-slate-900' : 'bg-slate-400'}`} />
             <div>
-              <span className="text-slate-500">Elevation:</span>{' '}
+              <span className="text-slate-500">Elev:</span>{' '}
               <span className={`font-mono font-bold ${isSunUp ? 'text-slate-900' : 'text-slate-500'}`}>
                 {solarAngles.elevationDeg.toFixed(1)}°
               </span>
             </div>
             <div className="h-3.5 w-px bg-slate-200" />
             <div>
-              <span className="text-slate-500">Azimuth:</span>{' '}
+              <span className="text-slate-500">Azim:</span>{' '}
               <span className="font-mono font-bold text-slate-700">
                 {solarAngles.azimuthDeg.toFixed(1)}°
               </span>
@@ -323,19 +347,19 @@ export const ThreeSolarScene: React.FC<ThreeSolarSceneProps> = ({
           </div>
 
           {/* Direct Sun Badge */}
-          <div className={`backdrop-blur-md border rounded-xl px-3.5 py-1.5 text-xs flex items-center gap-2 shadow-sm transition-all ${
+          <div className={`backdrop-blur-md border rounded-xl px-3 py-1.5 text-[11px] sm:text-xs flex items-center gap-1.5 sm:gap-2 shadow-sm transition-all w-fit ${
             isIlluminated
               ? 'bg-emerald-50/90 border-emerald-200 text-emerald-800'
               : 'bg-white/90 border-slate-200 text-slate-500'
           }`}>
             {isIlluminated ? (
               <>
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="font-medium">Direct Sun on Rooftop Array (Zero Shading)</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="font-medium">Direct Sun (Zero Shading)</span>
               </>
             ) : (
               <>
-                <AlertCircle className="w-3.5 h-3.5 text-slate-600" />
+                <AlertCircle className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 <span className="font-medium">
                   {isSunUp ? 'High Incident Angle / Parapet Shade' : 'Night Time (Sun Below Horizon)'}
                 </span>
@@ -344,8 +368,8 @@ export const ThreeSolarScene: React.FC<ThreeSolarSceneProps> = ({
           </div>
         </div>
 
-        {/* HUD Top-Right: Camera Presets */}
-        <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-white/90 backdrop-blur-md border border-slate-200 rounded-xl p-1 shadow-sm">
+        {/* HUD Top-Right (Desktop): Camera Presets */}
+        <div className="hidden md:flex absolute top-4 right-4 z-10 items-center gap-1 bg-white/90 backdrop-blur-md border border-slate-200 rounded-xl p-1 shadow-sm">
           {(['iso', 'top', 'front', 'solar'] as const).map((view) => (
             <button
               key={view}
@@ -365,10 +389,31 @@ export const ThreeSolarScene: React.FC<ThreeSolarSceneProps> = ({
         </div>
 
         {/* HUD Bottom Center: Drag Hint */}
-        <div className="absolute bottom-3 left-4 z-10 pointer-events-none text-[11px] text-slate-500 flex items-center gap-2 bg-white/80 px-3 py-1 rounded-full border border-slate-200 shadow-sm backdrop-blur-sm">
-          <Eye className="w-3.5 h-3.5 text-slate-700" />
-          <span>Flat Terrace Array • Click & Drag to Orbit • Scroll to Zoom</span>
+        <div className="absolute bottom-3 left-3 sm:left-4 z-10 pointer-events-none text-[10px] sm:text-[11px] text-slate-500 flex items-center gap-1.5 sm:gap-2 bg-white/80 px-2.5 sm:px-3 py-1 rounded-full border border-slate-200 shadow-sm backdrop-blur-sm">
+          <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-700 shrink-0" />
+          <span className="sm:hidden">Drag to Orbit • Pinch/Scroll on Desktop</span>
+          <span className="hidden sm:inline">Flat Terrace Array • Click & Drag to Orbit • Scroll to Zoom</span>
         </div>
+      </div>
+
+      {/* Mobile Camera Presets Bar (prevents HUD collision on narrow screens) */}
+      <div className="md:hidden grid grid-cols-4 gap-1 bg-white border-t border-slate-200 p-2">
+        {(['iso', 'top', 'front', 'solar'] as const).map((view) => (
+          <button
+            key={view}
+            onClick={() => setViewPreset(view)}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-center ${
+              cameraView === view
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-600 bg-slate-50 hover:bg-slate-100'
+            }`}
+          >
+            {view === 'iso' && 'Iso'}
+            {view === 'top' && 'Top'}
+            {view === 'front' && 'Front'}
+            {view === 'solar' && 'Sun'}
+          </button>
+        ))}
       </div>
 
       {/* Interactive Controls Bar */}

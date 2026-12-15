@@ -88,9 +88,10 @@ export const MonthlyYieldTab: React.FC<MonthlyYieldTabProps> = ({ results }) => 
           </div>
         </div>
 
-        {/* 12-Month Bar Chart */}
-        <div className="w-full h-72 pt-4">
-          <div className="w-full h-full flex items-end justify-between gap-2 sm:gap-4 px-2">
+        {/* 12-Month Bar Chart (scrollable on narrow phone viewports so labels never collide) */}
+        <div className="w-full overflow-x-auto pb-1">
+          <div className="min-w-[540px] h-64 sm:h-72 pt-4">
+            <div className="w-full h-full flex items-end justify-between gap-2 sm:gap-4 px-2">
             {monthly.map((m) => {
               const solarHeightPct = Math.min(100, (m.solarYieldKwh / maxBarValue) * 100);
               const loadHeightPct = Math.min(100, (m.loadKwh / maxBarValue) * 100);
@@ -133,6 +134,7 @@ export const MonthlyYieldTab: React.FC<MonthlyYieldTabProps> = ({ results }) => 
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
       </div>
