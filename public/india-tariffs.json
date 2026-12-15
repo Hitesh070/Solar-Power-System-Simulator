@@ -1,9 +1,17 @@
 {
   "metadata": {
-    "financialYear": "2025-26",
-    "lastVerified": "2026-12-10",
+    "financialYear": "2026-27",
+    "lastVerified": "2026-12-15",
     "co2FactorKgPerKwh": 0.675,
-    "ceaVersion": "Version 22.0 (Aug 2026)"
+    "ceaVersion": "Version 22.0 (Aug 2026)",
+    "subsidyConfig": {
+      "schemeName": "PM Surya Ghar: Muft Bijli Yojana",
+      "tier1RatePerKwInr": 30000,
+      "tier1MaxKw": 2,
+      "tier2RatePerKwInr": 18000,
+      "tier2MaxKw": 3,
+      "maxSubsidyInr": 78000
+    }
   },
   "states": [
     {
@@ -12,7 +20,7 @@
       "discom": "BESCOM (Bangalore Electricity Supply Company)",
       "regulator": "KERC",
       "sercUrl": "https://kerc.karnataka.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": null, "rateInr": 5.80 }
@@ -29,7 +37,7 @@
       "discom": "KSEB (Kerala State Electricity Board)",
       "regulator": "KSERC",
       "sercUrl": "https://www.erckerala.org",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "bimonthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 3.35 },
@@ -51,7 +59,7 @@
       "discom": "TNPDCL (formerly TANGEDCO)",
       "regulator": "TNERC",
       "sercUrl": "https://www.tnerc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "bimonthly",
       "domesticSlabs": [
         { "upToUnits": 200, "rateInr": 4.95 },
@@ -73,7 +81,7 @@
       "discom": "Electricity Department of Puducherry (PED)",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://jercuts.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 2.90 },
@@ -94,7 +102,7 @@
       "discom": "APSPDCL / APEPDCL / APCPDCL",
       "regulator": "APERC",
       "sercUrl": "https://aperc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 30, "rateInr": 1.90 },
@@ -116,7 +124,7 @@
       "discom": "TGSPDCL / TGNPDCL",
       "regulator": "TGERC",
       "sercUrl": "https://tgerc.telangana.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 3.40 },
@@ -138,7 +146,7 @@
       "discom": "Lakshadweep Electricity Department (LED)",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://jercuts.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 3.55 },
@@ -159,7 +167,7 @@
       "discom": "Electricity Department, A&N Administration",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://jercuts.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 4.20 },
@@ -180,7 +188,7 @@
       "discom": "WBSEDCL",
       "regulator": "WBERC",
       "sercUrl": "https://www.wberc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 102, "rateInr": 5.04 },
@@ -202,7 +210,7 @@
       "discom": "TPCODL / TPNODL / TPSODL / TPWODL",
       "regulator": "OERC",
       "sercUrl": "https://www.orierc.org",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 2.90 },
@@ -222,7 +230,7 @@
       "discom": "Power Department, Govt. of Sikkim",
       "regulator": "SSERC",
       "sercUrl": "https://www.sserc.org",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 2.40 },
@@ -242,7 +250,7 @@
       "discom": "APDCL",
       "regulator": "AERC",
       "sercUrl": "https://aerc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 120, "rateInr": 5.99 },
@@ -261,7 +269,7 @@
       "discom": "Department of Power, Govt. of Arunachal Pradesh",
       "regulator": "APSERC",
       "sercUrl": "https://apserc.nic.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": null, "rateInr": 4.40 }
@@ -278,7 +286,7 @@
       "discom": "MePDCL",
       "regulator": "MSERC",
       "sercUrl": "https://mserc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 5.00 },
@@ -297,7 +305,7 @@
       "discom": "MSPDCL",
       "regulator": "MnERC",
       "sercUrl": "https://mn.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 3.50 },
@@ -316,7 +324,7 @@
       "discom": "Power & Electricity Department, Govt. of Mizoram",
       "regulator": "JERC Manipur & Mizoram / MZERC",
       "sercUrl": "https://mizoram.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 4.90 },
@@ -335,7 +343,7 @@
       "discom": "Department of Power, Govt. of Nagaland",
       "regulator": "NERC",
       "sercUrl": "https://nerc.org.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 30, "rateInr": 4.65 },
@@ -355,7 +363,7 @@
       "discom": "TSECL",
       "regulator": "TERC",
       "sercUrl": "https://terc.tripura.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 4.65 },
@@ -375,7 +383,7 @@
       "discom": "JVVNL / AVVNL / JdVVNL",
       "regulator": "RERC",
       "sercUrl": "https://rerc.rajasthan.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 4.75 },
@@ -395,7 +403,7 @@
       "discom": "UGVCL / DGVCL / MGVCL / PGVCL",
       "regulator": "GERC",
       "sercUrl": "https://gercin.org/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 2.65 },
@@ -415,7 +423,7 @@
       "discom": "DNHDDPDCL",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://www.jercuts.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 1.85 },
@@ -436,7 +444,7 @@
       "discom": "MSEDCL (Mahavitaran)",
       "regulator": "MERC",
       "sercUrl": "https://merc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 5.74 },
@@ -456,7 +464,7 @@
       "discom": "Electricity Department, Govt. of Goa (ED-Goa)",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://www.jercuts.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 1.95 },
@@ -477,7 +485,7 @@
       "discom": "MPMKVVCL / MPPKVVCL / MPPoKVVCL",
       "regulator": "MPERC",
       "sercUrl": "https://mperc.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 4.45 },
@@ -498,7 +506,7 @@
       "discom": "CSPDCL",
       "regulator": "CSERC",
       "sercUrl": "https://www.cserc.gov.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 50, "rateInr": 4.10 },
@@ -519,7 +527,7 @@
       "discom": "NBPDCL & SBPDCL",
       "regulator": "BERC",
       "sercUrl": "https://www.berc.co.in",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": null, "rateInr": 7.42 }
@@ -536,7 +544,7 @@
       "discom": "JBVNL",
       "regulator": "JSERC",
       "sercUrl": "https://www.jserc.org",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 4.65 },
@@ -555,7 +563,7 @@
       "discom": "JPDCL / KPDCL",
       "regulator": "JERC (J&K and Ladakh)",
       "sercUrl": "https://jercjk.nic.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 200, "rateInr": 2.30 },
@@ -574,7 +582,7 @@
       "discom": "LPDD",
       "regulator": "JERC (J&K and Ladakh)",
       "sercUrl": "https://jercjk.nic.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 200, "rateInr": 2.35 },
@@ -593,7 +601,7 @@
       "discom": "HPSEBL",
       "regulator": "HPERC",
       "sercUrl": "https://hperc.org/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 125, "rateInr": 5.44 },
@@ -612,7 +620,7 @@
       "discom": "PSPCL",
       "regulator": "PSERC",
       "sercUrl": "https://www.pserc.gov.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "bimonthly",
       "domesticSlabs": [
         { "upToUnits": 300, "rateInr": 5.72 },
@@ -630,7 +638,7 @@
       "discom": "CPDL",
       "regulator": "JERC (Goa & UTs)",
       "sercUrl": "https://jercuts.gov.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 2.80 },
@@ -651,7 +659,7 @@
       "discom": "UPCL",
       "regulator": "UERC",
       "sercUrl": "https://uerc.gov.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 100, "rateInr": 3.65 },
@@ -671,7 +679,7 @@
       "discom": "UHBVN / DHBVN",
       "regulator": "HERC",
       "sercUrl": "https://herc.gov.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 150, "rateInr": 2.95 },
@@ -691,7 +699,7 @@
       "discom": "BRPL / BYPL / TPDDL",
       "regulator": "DERC",
       "sercUrl": "https://www.derc.gov.in/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 200, "rateInr": 3.00 },
@@ -712,7 +720,7 @@
       "discom": "UPPCL (PVVNL / MVVNL / DVVNL / PuVVNL / KESCO)",
       "regulator": "UPERC",
       "sercUrl": "https://www.uperc.org/",
-      "effectiveFy": "2025-26",
+      "effectiveFy": "2026-27",
       "billingCycle": "monthly",
       "domesticSlabs": [
         { "upToUnits": 150, "rateInr": 5.50 },
@@ -724,6 +732,128 @@
       "commercialRateInr": 8.40,
       "exportCreditInr": 2.00,
       "note": "LMV-1 Urban Metered; UPNEDA offers up to Rs 30,000 state top-up over PM Surya Ghar CFA; surplus Rs 2.00/kWh."
+    }
+  ],
+  "policies": [
+    {
+      "id": "pm-surya-ghar-cfa",
+      "name": "PM Surya Ghar: Muft Bijli Yojana (CFA)",
+      "authority": "MNRE",
+      "scope": "Central",
+      "category": "Subsidy",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Central subsidy of Rs 30,000/kW up to 2 kW and Rs 18,000/kW for 2-3 kW (capped at Rs 78,000); RWA/GHS Rs 18,000/kW up to 500 kW through Mar 31, 2027.",
+      "sourceUrl": "https://pmsuryaghar.gov.in"
+    },
+    {
+      "id": "mnre-almm-list-ii-cells",
+      "name": "MNRE ALMM List-II (Domestic Solar PV Cells)",
+      "authority": "MNRE",
+      "scope": "Central",
+      "category": "Compliance",
+      "status": "Updated",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Domestic solar cell mandate effective Jun 1, 2026; transitional net-metered rooftop and open-access exemption runs through Dec 31, 2026 (strict DCR+ALMM required for subsidized projects).",
+      "sourceUrl": "https://mnre.gov.in"
+    },
+    {
+      "id": "cea-co2-baseline-v22",
+      "name": "CEA CO2 Baseline Database (Version 22.0)",
+      "authority": "CEA",
+      "scope": "Central",
+      "category": "Carbon Baseline",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "All-India weighted average grid emission factor of 0.675 kg CO2/kWh (combined margin 0.705 kg CO2/kWh) used for carbon avoidance accounting.",
+      "sourceUrl": "https://cea.nic.in"
+    },
+    {
+      "id": "pm-kusum-b-c",
+      "name": "PM-KUSUM (Components B & C)",
+      "authority": "MNRE",
+      "scope": "Central",
+      "category": "Subsidy",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Supports standalone solar pumps and agricultural feeder solarization with mandatory DCR and ALMM domestic module and cell compliance.",
+      "sourceUrl": "https://mnre.gov.in"
+    },
+    {
+      "id": "virtual-group-net-metering",
+      "name": "Virtual & Group Net Metering (VNM / GNM)",
+      "authority": "MNRE / SERCs",
+      "scope": "Central",
+      "category": "Net Metering",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Allows apartment residents, group housing societies, and multi-meter consumers to offset electricity bills from a shared or remote rooftop PV plant within the same DISCOM.",
+      "sourceUrl": "https://mnre.gov.in"
+    },
+    {
+      "id": "tnerc-rooftop-network-charge",
+      "name": "TNERC Bi-Monthly Telescopic & Network Support Rules",
+      "authority": "TNERC",
+      "scope": "TN",
+      "category": "Net Metering",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Bi-monthly 0-200 unit free domestic slab with net metering up to sanctioned load and ~Rs 0.31/kWh network support charge on domestic solar generation up to 10 kW.",
+      "sourceUrl": "https://www.tnerc.gov.in"
+    },
+    {
+      "id": "kerc-dspv-1mw",
+      "name": "KERC Distributed Solar PV (DSPV) Net Metering",
+      "authority": "KERC",
+      "scope": "KA",
+      "category": "Net Metering",
+      "status": "Updated",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Expands net-metering ceiling up to 1 MW for eligible DSPV plants; PM Surya Ghar residential surplus export tariff set at Rs 1.96-2.58/kWh (Rs 3.89/kWh non-subsidized).",
+      "sourceUrl": "https://kerc.karnataka.gov.in"
+    },
+    {
+      "id": "merc-zero-banking-deduction",
+      "name": "MERC Direct Carry-Forward Net Metering",
+      "authority": "MERC",
+      "scope": "MH",
+      "category": "Net Metering",
+      "status": "Updated",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Removes the historical 12% banking deduction on surplus units, enabling direct carry-forward with year-end unadjusted surplus settled around Rs 2.82/kWh.",
+      "sourceUrl": "https://www.merc.gov.in"
+    },
+    {
+      "id": "derc-2stage-net-metering",
+      "name": "DERC Accelerated 2-Stage Rooftop Net Metering",
+      "authority": "DERC",
+      "scope": "DL",
+      "category": "Net Metering",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Streamlined two-stage online net-metering approval with physical technical feasibility exemption for domestic rooftop systems up to 10 kW.",
+      "sourceUrl": "https://www.derc.gov.in"
+    },
+    {
+      "id": "upneda-state-topup",
+      "name": "UPNEDA State Rooftop Solar Top-Up Subsidy",
+      "authority": "UPNEDA / UPERC",
+      "scope": "UP",
+      "category": "Subsidy",
+      "status": "Active",
+      "effectiveFy": "2026-27",
+      "lastChecked": "2026-12-15",
+      "summary": "Provides up to Rs 30,000 additional state subsidy on top of PM Surya Ghar Central Financial Assistance for eligible residential consumers.",
+      "sourceUrl": "https://www.uperc.org/"
     }
   ]
 }

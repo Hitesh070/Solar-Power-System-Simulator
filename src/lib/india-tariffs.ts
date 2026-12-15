@@ -21,14 +21,38 @@ export interface StateTariff {
   note: string;
 }
 
+export interface SubsidyConfig {
+  schemeName: string;
+  tier1RatePerKwInr: number;
+  tier1MaxKw: number;
+  tier2RatePerKwInr: number;
+  tier2MaxKw: number;
+  maxSubsidyInr: number;
+}
+
+export interface SolarPolicy {
+  id: string;
+  name: string;
+  authority: string;
+  scope: string;
+  category: string;
+  status: 'Active' | 'Updated' | 'Upcoming' | 'Retired';
+  effectiveFy: string;
+  lastChecked: string;
+  summary: string;
+  sourceUrl: string;
+}
+
 export interface IndiaTariffDatabase {
   metadata: {
     financialYear: string;
     lastVerified: string;
     co2FactorKgPerKwh: number;
     ceaVersion: string;
+    subsidyConfig?: SubsidyConfig;
   };
   states: StateTariff[];
+  policies?: SolarPolicy[];
 }
 
 const BUNDLED_TARIFF_DB = bundledTariffsData as IndiaTariffDatabase;
@@ -38,7 +62,7 @@ export const CEA_CO2_FACTOR_KG_PER_KWH = BUNDLED_TARIFF_DB.metadata.co2FactorKgP
 let cachedTariffDb: IndiaTariffDatabase | null = null;
 
 /**
- * Returns the bundled FY 2025-26 India tariff database synchronously.
+ * Returns the bundled India tariff database synchronously.
  */
 export function getBundledIndiaTariffDatabase(): IndiaTariffDatabase {
   return BUNDLED_TARIFF_DB;
@@ -129,18 +153,45 @@ export function calculateMonthlyDomesticSlabBill(
 }
 
 /**
- * Computes PM Surya Ghar: Muft Bijli Yojana Central Financial Assistance (INR):
- * Rs 30,000/kW up to 2 kW, Rs 18,000/kW for 2-3 kW, capped at Rs 78,000 >= 3 kW.
+ * Computes PM Surya Ghar: Muft Bijli Yojana Central Financial Assistance (INR)
+ * using metadata.subsidyConfig from india-tariffs.json (with statutory defaults).
  */
 export function calculatePmSuryaGharSubsidyInr(
   capacityKw: number,
-  isResidentialGridTied: boolean
+  isResidentialGridTied: boolean,
+  db: IndiaTariffDatabase = BUNDLED_TARIFF_DB
 ): number {
   if (!isResidentialGridTied || capacityKw <= 0) return 0;
+  const cfg = db.metadata.subsidyConfig;
+  const t1Rate = cfg?.tier1RatePerKwInr ?? 30000;
+  const t1Max = cfg?.tier1MaxKw ?? 2;
+  const t2Rate = cfg?.tier2RatePerKwInr ?? 18000;
+  const t2Max = cfg?.tier2MaxKw ?? 3;
+  const maxCap = cfg?.maxSubsidyInr ?? 78000;
+
   const subsidy =
-    30000 * Math.min(capacityKw, 2) +
-    18000 * Math.max(0, Math.min(capacityKw, 3) - 2);
-  return Math.round(subsidy);
+    t1Rate * Math.min(capacityKw, t1Max) +
+    t2Rate * Math.max(0, Math.min(capacityKw, t2Max) - t1Max);
+  return Math.min(maxCap, Math.round(subsidy));
+}
+
+/**
+ * Returns active/updated/upcoming central and state-specific solar policies
+ * from the tariff database, prioritizing state-specific policies first.
+ */
+export function getApplicablePolicies(
+  db: IndiaTariffDatabase = BUNDLED_TARIFF_DB,
+  stateCode?: string
+): SolarPolicy[] {
+  const list = db.policies ?? [];
+  const normalized = stateCode?.trim().toUpperCase();
+  const stateMatches = normalized
+    ? list.filter((p) => p.scope.toUpperCase() === normalized && p.status !== 'Retired')
+    : [];
+  const centralMatches = list.filter(
+    (p) => p.scope.toUpperCase() === 'CENTRAL' && p.status !== 'Retired'
+  );
+  return [...stateMatches, ...centralMatches];
 }
 
 const STATE_ALIASES: Record<string, string> = {

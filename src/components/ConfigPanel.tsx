@@ -17,6 +17,7 @@ import { LocationData, PVSystemConfig } from '../types/solar';
 import { GeocodingResult, getCurrentUserLocation, searchLocation } from '../lib/weather-api';
 import {
   calculatePmSuryaGharSubsidyInr,
+  getApplicablePolicies,
   getBundledIndiaTariffDatabase,
   getCurrentIndianFiscalYear,
   IndiaTariffDatabase,
@@ -100,8 +101,12 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
     isIndiaLocation && !config.isOffGrid && config.loadProfileType !== 'commercial';
   const liveSubsidyInr = calculatePmSuryaGharSubsidyInr(
     config.systemCapacityKw,
-    isResidentialGridTied
+    isResidentialGridTied,
+    tariffDb
   );
+  const applicablePolicies = isIndiaLocation
+    ? getApplicablePolicies(tariffDb, activeStateTariff?.stateCode)
+    : [];
   const sortedStates = [...tariffDb.states].sort((a, b) =>
     a.stateName.localeCompare(b.stateName)
   );
@@ -652,7 +657,7 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                 />
                 <div className="flex flex-col text-xs">
                   <span className="text-slate-800 font-medium">
-                    Apply PM Surya Ghar Subsidy (up to ₹78,000)
+                    Apply PM Surya Ghar Subsidy (up to ₹{(tariffDb.metadata.subsidyConfig?.maxSubsidyInr ?? 78000).toLocaleString('en-IN')})
                   </span>
                   <span className="text-[11px] font-mono font-semibold text-emerald-700">
                     CFA for {config.systemCapacityKw.toFixed(1)} kWp: ₹
@@ -660,6 +665,60 @@ export const ConfigPanel: React.FC<ConfigPanelProps> = ({
                   </span>
                 </div>
               </label>
+            )}
+
+            {/* Tracked Central & State Solar Policies */}
+            {applicablePolicies.length > 0 && (
+              <details className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-[11px]">
+                <summary className="cursor-pointer font-semibold text-slate-700 flex items-center justify-between list-none">
+                  <span>Active Solar Policies &amp; Rules ({applicablePolicies.length})</span>
+                  <span className="text-[10px] font-mono text-slate-500">
+                    Verified {tariffDb.metadata.lastVerified}
+                  </span>
+                </summary>
+                <div className="mt-2 flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+                  {applicablePolicies.map((policy) => (
+                    <div
+                      key={policy.id}
+                      className="bg-white border border-slate-200 rounded-lg p-2 flex flex-col gap-1"
+                    >
+                      <div className="flex items-start justify-between gap-1.5">
+                        <span className="font-semibold text-slate-800 leading-snug">
+                          {policy.name}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-semibold shrink-0 border ${
+                            policy.status === 'Updated'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : policy.status === 'Upcoming'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {policy.status}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-600 leading-relaxed">
+                        {policy.summary}
+                      </p>
+                      <div className="flex items-center justify-between text-[9px] text-slate-500 font-mono">
+                        <span>
+                          {policy.authority} · {policy.scope} · FY {policy.effectiveFy}
+                        </span>
+                        <a
+                          href={policy.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue-600 hover:underline inline-flex items-center gap-0.5"
+                        >
+                          <span>Source</span>
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
 
             {/* Tariffs */}

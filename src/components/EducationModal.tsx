@@ -120,7 +120,7 @@ export const EducationModal: React.FC<EducationModalProps> = ({ isOpen, onClose 
             </h3>
             <ul className="list-disc list-inside space-y-1.5 text-slate-600 pl-1">
               <li>
-                <strong className="text-slate-900">36 State/UT Unit-Slab Engine (FY 2025-26):</strong> For residential grid-tied Indian sites, monthly net grid import (after 1:1 import/export unit offset) is billed through state SERC/DISCOM domestic slabs, fixed charges, and electricity duty. Surplus exported units earn the state feed-in/APPC credit. Commercial and non-India locations use flat tariffs.
+                <strong className="text-slate-900">36 State/UT Unit-Slab Engine (FY 2026-27):</strong> For residential grid-tied Indian sites, monthly net grid import (after 1:1 import/export unit offset) is billed through state SERC/DISCOM domestic slabs, fixed charges, and electricity duty. Surplus exported units earn the state feed-in/APPC credit. Commercial and non-India locations use flat tariffs.
               </li>
               <li>
                 <strong className="text-slate-900">PM Surya Ghar CFA Toggle:</strong> Optional residential grid-tied subsidy deducts ₹30,000 (1 kW), ₹60,000 (2 kW), or ₹78,000 (&ge;3 kW cap) from Year 0 turnkey CAPEX in payback and LCOE calculations.

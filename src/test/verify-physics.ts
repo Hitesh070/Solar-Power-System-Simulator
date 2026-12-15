@@ -203,7 +203,7 @@ const uniqueCodes = new Set(tariffDb.states.map((s) => s.stateCode));
 const uniqueNames = new Set(tariffDb.states.map((s) => s.stateName));
 const allStatesValid = tariffDb.states.every((s) =>
   Boolean(s.stateCode && s.stateName && s.discom && s.regulator && s.sercUrl.startsWith('http')) &&
-  s.effectiveFy === '2025-26' &&
+  s.effectiveFy === tariffDb.metadata.financialYear &&
   (s.billingCycle === 'monthly' || s.billingCycle === 'bimonthly') &&
   Array.isArray(s.domesticSlabs) &&
   s.domesticSlabs.length > 0 &&
@@ -214,17 +214,25 @@ const allStatesValid = tariffDb.states.every((s) =>
   s.commercialRateInr > 0 &&
   s.exportCreditInr > 0
 );
-console.log(`[TEST 11 - 36-State Dataset] Count: ${tariffDb.states.length}, Parity: ${srcTariffRaw === publicTariffRaw}, CO2: ${tariffDb.metadata.co2FactorKgPerKwh}`);
+const allPoliciesValid =
+  Array.isArray(tariffDb.policies) &&
+  tariffDb.policies.length > 0 &&
+  tariffDb.policies.every((p) =>
+    Boolean(p.id && p.name && p.authority && p.scope && p.summary && p.sourceUrl.startsWith('http')) &&
+    ['Active', 'Updated', 'Upcoming', 'Retired'].includes(p.status)
+  );
+console.log(`[TEST 11 - 36-State Dataset] Count: ${tariffDb.states.length}, Policies: ${tariffDb.policies?.length ?? 0}, Parity: ${srcTariffRaw === publicTariffRaw}, CO2: ${tariffDb.metadata.co2FactorKgPerKwh}`);
 assert(
   srcTariffRaw === publicTariffRaw &&
   tariffDb.states.length === 36 &&
   uniqueCodes.size === 36 &&
   uniqueNames.size === 36 &&
-  tariffDb.metadata.financialYear === '2025-26' &&
+  /^\d{4}-\d{2}$/.test(tariffDb.metadata.financialYear) &&
   tariffDb.metadata.co2FactorKgPerKwh === 0.675 &&
-  allStatesValid,
-  'TEST 11 PASSED: All 36 Indian states/UTs tariff schema and JSON parity verified',
-  'TEST 11 FAILED: Tariff JSON parity or 36-state schema validation failed'
+  allStatesValid &&
+  allPoliciesValid,
+  'TEST 11 PASSED: All 36 Indian states/UTs tariff schema, policies catalog, and JSON parity verified',
+  'TEST 11 FAILED: Tariff JSON parity or 36-state/policy schema validation failed'
 );
 
 // Test 12: Slab Billing Math, Alias Matching & Fiscal Year Rollover Check
@@ -234,6 +242,9 @@ const dlAliasTariff = matchIndianStateTariff('NCT of Delhi', tariffDb)!;
 const mhBill250 = calculateMonthlyDomesticSlabBill(250, mhTariff, 0);
 const fyFeb = getCurrentIndianFiscalYear(new Date('2026-02-15T00:00:00Z'));
 const fyApr = getCurrentIndianFiscalYear(new Date('2026-04-01T00:00:00Z'));
+const datasetStartYear = Number(tariffDb.metadata.financialYear.split('-')[0]);
+const inDatasetFyDate = new Date(`${datasetStartYear}-06-15T00:00:00Z`);
+const nextFyDate = new Date(`${datasetStartYear + 1}-04-01T00:00:00Z`);
 console.log(`[TEST 12 - Slab Math] MH 250u: ₹${mhBill250}, DL Alias: ${dlAliasTariff?.stateCode}, FY Feb/Apr: ${fyFeb}/${fyApr}`);
 assert(
   Math.abs(mhBill250 - 2853.02) < 0.05 &&
@@ -241,8 +252,8 @@ assert(
   matchIndianStateTariff('California', tariffDb) === undefined &&
   fyFeb === '2025-26' &&
   fyApr === '2026-27' &&
-  !isTariffDatasetStale(tariffDb, new Date('2026-02-15T00:00:00Z')) &&
-  isTariffDatasetStale(tariffDb, new Date('2026-04-01T00:00:00Z')),
+  !isTariffDatasetStale(tariffDb, inDatasetFyDate) &&
+  isTariffDatasetStale(tariffDb, nextFyDate),
   'TEST 12 PASSED: Progressive slab math, state alias matching, and FY rollover logic verified',
   'TEST 12 FAILED: Slab math or FY rollover check failed'
 );
