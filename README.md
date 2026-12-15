@@ -1,6 +1,9 @@
 # Solar Grid: Solar Power System Simulator
 
 <p align="center">
+  <a href="https://solar-power-system-simulator.vercel.app">
+    <img src="https://img.shields.io/badge/Live_Demo-solar--power--system--simulator.vercel.app-0070F3?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+  </a>
   <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
   <img src="https://img.shields.io/badge/TypeScript-5.4-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Three.js-0.165-000000?style=for-the-badge&logo=three.js&logoColor=white" alt="Three.js" />
@@ -152,9 +155,9 @@ $$
 I_{\text{beam}} = DNI \cdot \max(0, \cos\theta) \cdot IAM(\theta)
 $$
 
-$$
+```math
 IAM(\theta) = \begin{cases} \max\left(0,\, 1 - b_0 \left(\frac{1}{\max(0.01, \cos\theta)} - 1\right)\right), & \theta < 80^\circ \\ IAM(80^\circ) \cdot \frac{90^\circ - \theta}{10^\circ}, & 80^\circ \le \theta < 90^\circ \\ 0, & \theta \ge 90^\circ \end{cases}
-$$
+```
 
 $$
 I_{\text{diffuse}} = DHI \cdot \left[ A_i \frac{\cos\theta}{\max(0.087, \cos\theta_z)} + (1 - A_i) \left(\frac{1 + \cos\beta}{2}\right) \right]
